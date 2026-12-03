@@ -90,5 +90,18 @@ class FetchDxyTests(unittest.TestCase):
         self.assertEqual(result, quotes)
 
 
+class FetchVtiTests(unittest.TestCase):
+    def test_uses_vti_symbol(self) -> None:
+        quotes = {"2026-12-02": 364.51}
+        with patch.object(
+            yahoo, "_fetch_series", return_value=quotes
+        ) as fetch:
+            result = yahoo.fetch_vti(days=1200)
+
+        self.assertEqual(fetch.call_args.args[0], yahoo.VTI_SYMBOL)
+        self.assertEqual(fetch.call_args.args[1], 1200)
+        self.assertEqual(result, quotes)
+
+
 if __name__ == "__main__":
     unittest.main()

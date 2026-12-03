@@ -194,7 +194,18 @@ class FetchMarketsCliTests(unittest.TestCase):
         )
         self.assertEqual(args.group, "dollar")
 
-    def test_all_groups_include_dollar(self) -> None:
+    def test_crypto_and_stocks_groups_are_accepted(self) -> None:
+        parser = cli.build_parser()
+        self.assertEqual(
+            parser.parse_args(["fetch-markets", "--group", "crypto"]).group,
+            "crypto",
+        )
+        self.assertEqual(
+            parser.parse_args(["fetch-markets", "--group", "stocks"]).group,
+            "stocks",
+        )
+
+    def test_all_groups_include_market_series(self) -> None:
         with patch.object(
             cli.markets, "run_fetch_markets", return_value=0
         ) as run:
@@ -202,7 +213,8 @@ class FetchMarketsCliTests(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertEqual(
-            run.call_args.args[1], ("yields", "futures", "dollar")
+            run.call_args.args[1],
+            ("yields", "futures", "dollar", "crypto", "stocks"),
         )
 
 

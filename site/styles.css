@@ -33,6 +33,10 @@
   --brent: #be185d;
   --pce: #db2777;
   --dxy: #475569;
+  --btc-krw: #f7931a;
+  --btc-usd: #3b82f6;
+  --premium: #14b8a6;
+  --vti: #8b5cf6;
 
   --chart-grid: rgba(100, 116, 139, 0.18);
   --tooltip-bg: #0f172a;
@@ -76,6 +80,10 @@
     --brent: #f472b6;
     --pce: #fb7185;
     --dxy: #cbd5e1;
+    --btc-krw: #fbbf24;
+    --btc-usd: #60a5fa;
+    --premium: #2dd4bf;
+    --vti: #a78bfa;
 
     --chart-grid: rgba(150, 165, 189, 0.16);
     --tooltip-bg: #e8eefc;
@@ -367,6 +375,22 @@ h1 {
   --accent: var(--dxy);
 }
 
+.card--btc-krw {
+  --accent: var(--btc-krw);
+}
+
+.card--btc-usd {
+  --accent: var(--btc-usd);
+}
+
+.card--premium {
+  --accent: var(--premium);
+}
+
+.card--vti {
+  --accent: var(--vti);
+}
+
 .card--compact {
   padding: 16px 16px 14px;
 }
@@ -637,6 +661,22 @@ h1 {
 
 .dot--dxy {
   background: var(--dxy);
+}
+
+.dot--btc-krw {
+  background: var(--btc-krw);
+}
+
+.dot--btc-usd {
+  background: var(--btc-usd);
+}
+
+.dot--premium {
+  background: var(--premium);
+}
+
+.dot--vti {
+  background: var(--vti);
 }
 
 .chart-legend {

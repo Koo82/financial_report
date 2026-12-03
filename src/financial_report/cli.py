@@ -211,8 +211,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="financial-report",
         description=(
             "Fetch daily exchange rates, the dollar index, US Treasury "
-            "yields, commodity futures, central-bank policy rates, and "
-            "Core PCE inflation."
+            "yields, commodity futures, Bitcoin, VTI, central-bank policy "
+            "rates, and Core PCE inflation."
         ),
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -281,19 +281,22 @@ def build_parser() -> argparse.ArgumentParser:
 
     market = subparsers.add_parser(
         "fetch-markets",
-        help="fetch Treasury yields, commodity futures, and the dollar index",
+        help=(
+            "fetch Treasury yields, commodity futures, the dollar index, "
+            "Bitcoin, and VTI"
+        ),
     )
     market.add_argument(
         "--data-dir",
         default="data",
         help=(
-            "directory holding yields.json, futures.json, and dollar.json "
-            "(default: data)"
+            "directory holding yields.json, futures.json, dollar.json, "
+            "crypto.json, and stocks.json (default: data)"
         ),
     )
     market.add_argument(
         "--group",
-        choices=("all", "yields", "futures", "dollar"),
+        choices=("all", "yields", "futures", "dollar", "crypto", "stocks"),
         default="all",
         help="series group to update (default: all)",
     )
@@ -413,7 +416,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "fetch-markets":
         groups = (
-            ("yields", "futures", "dollar")
+            ("yields", "futures", "dollar", "crypto", "stocks")
             if args.group == "all"
             else (args.group,)
         )

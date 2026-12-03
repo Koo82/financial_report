@@ -27,6 +27,7 @@ SYMBOLS = {
     "usdjpy": "USDJPY=X",
 }
 DXY_SYMBOL = "DX-Y.NYB"
+VTI_SYMBOL = "VTI"
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -231,6 +232,26 @@ def fetch_dxy(
 
     return _fetch_series(
         DXY_SYMBOL,
+        days,
+        interval,
+        timeout=timeout,
+        attempts=attempts,
+        sleep=sleep,
+    )
+
+
+def fetch_vti(
+    days: int = 1200,
+    interval: str = "1d",
+    *,
+    timeout: float = 15.0,
+    attempts: int = 3,
+    sleep: Callable[[float], None] | None = None,
+) -> dict[str, float]:
+    """Fetch ``{date: VTI close}`` for the last ``days`` from Yahoo."""
+
+    return _fetch_series(
+        VTI_SYMBOL,
         days,
         interval,
         timeout=timeout,

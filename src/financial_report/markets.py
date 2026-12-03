@@ -1,4 +1,4 @@
-"""Fetch and store Treasury yields, commodity futures, and the dollar index."""
+"""Fetch and store Treasury yields, futures, the dollar index, BTC, and VTI."""
 
 from __future__ import annotations
 
@@ -9,7 +9,17 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from . import eastmoney, sina, store, timeseries, treasury, yahoo
+from . import (
+    binance,
+    eastmoney,
+    nasdaq,
+    sina,
+    store,
+    timeseries,
+    treasury,
+    upbit,
+    yahoo,
+)
 
 BOOTSTRAP_DAYS = 1200
 INCREMENTAL_DAYS = 14
@@ -44,6 +54,18 @@ GROUPS = {
         kind="dollar",
         series=("dxy",),
     ),
+    "crypto": Group(
+        name="crypto",
+        filename="crypto.json",
+        kind="crypto",
+        series=("btc_krw", "btc_usd"),
+    ),
+    "stocks": Group(
+        name="stocks",
+        filename="stocks.json",
+        kind="stocks",
+        series=("vti",),
+    ),
 }
 
 
@@ -51,6 +73,61 @@ def _dxy_points(days: int) -> list[timeseries.SeriesPoint]:
     quotes = yahoo.fetch_dxy(days=days)
     return [
         timeseries.SeriesPoint(day, {"dxy": value})
+        for day, value in sorted(quotes.items())
+    ]
+
+
+def _crypto_points(days: int) -> list[timeseries.SeriesPoint]:
+    """Merge Upbit KRW and Binance.US USD quotes by date.
+
+    The two venues trade on slightly different schedules, so a date may carry
+    only one of the two prices. Keeping partial rows lets the other series keep
+    updating when one exchange is unavailable.
+    """
+
+    merged: dict[str, dict[str, float]] = {}
+    errors: list[str] = []
+    sources = (
+        ("upbit", "btc_krw", lambda: upbit.fetch_btc_krw(days=days)),
+        ("binance-us", "btc_usd", lambda: binance.fetch_btc_usd(days=days)),
+    )
+
+    for source_name, key, fetch in sources:
+        try:
+            quotes = fetch()
+        except Exception as exc:  # noqa: BLE001 - source failures are expected
+            errors.append(f"{source_name}: {exc}")
+            print(
+                f"warning: crypto source {source_name} failed: {exc}",
+                file=sys.stderr,
+            )
+            continue
+
+        for day, value in quotes.items():
+            merged.setdefault(day, {})[key] = value
+
+    if not merged:
+        detail = "; ".join(errors) if errors else "no quotes"
+        raise RuntimeError(f"all crypto sources failed: {detail}")
+
+    return [
+        timeseries.SeriesPoint(day, values)
+        for day, values in sorted(merged.items())
+    ]
+
+
+def _vti_points(days: int) -> list[timeseries.SeriesPoint]:
+    quotes = yahoo.fetch_vti(days=days)
+    return [
+        timeseries.SeriesPoint(day, {"vti": value})
+        for day, value in sorted(quotes.items())
+    ]
+
+
+def _vti_points_nasdaq(days: int) -> list[timeseries.SeriesPoint]:
+    quotes = nasdaq.fetch_vti(days=days)
+    return [
+        timeseries.SeriesPoint(day, {"vti": value})
         for day, value in sorted(quotes.items())
     ]
 
@@ -65,12 +142,30 @@ def build_sources(name: str, days: int) -> list[Source]:
         ]
     if name == "dollar":
         return [("yahoo", lambda: _dxy_points(days))]
+    if name == "crypto":
+        return [
+            (
+                "upbit+binance-us",
+                lambda: _crypto_points(days),
+            )
+        ]
+    if name == "stocks":
+        return [
+            ("yahoo", lambda: _vti_points(days)),
+            ("nasdaq", lambda: _vti_points_nasdaq(days)),
+        ]
     raise KeyError(name)
 
 
 def run_fetch_markets(
     data_dir: str | Path,
-    groups: Sequence[str] = ("yields", "futures", "dollar"),
+    groups: Sequence[str] = (
+        "yields",
+        "futures",
+        "dollar",
+        "crypto",
+        "stocks",
+    ),
     *,
     days: int | None = None,
     skip_if_fresh: int = 0,

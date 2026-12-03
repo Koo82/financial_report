@@ -1,9 +1,10 @@
 # 오늘의 시장
 
-환율, 달러 인덱스, 기준금리, 미국 근원 PCE, 미국 국채 금리, 금과 원유 선물을
-매일 한 번 갱신해서 보여주는 정적 대시보드입니다. GitHub Actions가 하루 두 번
-데이터를 받아 `data/` 아래 JSON에 쌓고, GitHub Pages로 배포합니다. iPad에서는
-Safari로 열고 **홈 화면에 추가**하면 앱처럼 사용할 수 있습니다.
+환율, 달러 인덱스, 기준금리, 미국 근원 PCE, 미국 국채 금리, 금과 원유 선물,
+비트코인과 VTI를 매일 한 번 갱신해서 보여주는 정적 대시보드입니다. GitHub
+Actions가 하루 두 번 데이터를 받아 `data/` 아래 JSON에 쌓고, GitHub Pages로
+배포합니다. iPad에서는 Safari로 열고 **홈 화면에 추가**하면 앱처럼 사용할 수
+있습니다.
 
 - 서버나 데이터베이스가 필요 없고, 기준금리·근원 PCE만 무료 API 키를 사용합니다.
 - 일별 지표는 30일 / 90일 / 1년 / 3년 추이 차트를, 월별 근원 PCE는 1년 / 3년 /
@@ -12,6 +13,8 @@ Safari로 열고 **홈 화면에 추가**하면 앱처럼 사용할 수 있습�
 - 일별 차트는 하나의 기간 선택 버튼으로 함께 움직이고, 근원 PCE는 별도 버튼을
   사용합니다.
 - 엔/원은 **100엔 기준**으로 표시하고, 달러/엔은 1달러 기준으로 표시합니다.
+- 비트코인은 업비트 원화 가격과 Binance US 달러 가격을 함께 보여주고, 두 가격과
+  달러/원 환율로 **김치 프리미엄**을 계산합니다.
 
 ## 표시 항목
 
@@ -23,6 +26,7 @@ Safari로 열고 **홈 화면에 추가**하면 앱처럼 사용할 수 있습�
 | 미국 물가 | 근원 PCE 전년동월비, 전월비 | FRED · BEA |
 | 미국 국채 | 2년물, 5년물, 10년물, 30년물 par yield(%), 10년–2년 스프레드 | 미국 재무부 |
 | 원자재 선물 | 금(GC), WTI 원유(CL), 브렌트 원유(OIL) | Sina Finance → Eastmoney |
+| 투자 자산 | 비트코인(BTC/KRW, BTC/USD), 김치 프리미엄, VTI | 업비트, Binance US, Yahoo Finance → Nasdaq |
 
 - 기준금리는 각 중앙은행의 정책금리이며, 미국은 **목표범위**(예: 3.75–4.00%)로
   표시합니다. 일본은 BOJ 자체 API가 정책목표가 아닌 실제 콜금리만 제공하므로
@@ -33,7 +37,11 @@ Safari로 열고 **홈 화면에 추가**하면 앱처럼 사용할 수 있습�
   전년동월비·전월비를 계산합니다.
 - 선물 가격은 최근월물 연속 계약의 **종가**이며, 진행 중인 당일 세션은
   제외합니다.
-- ETF나 현물 대체 지표는 사용하지 않습니다.
+- 비트코인은 업비트 `KRW-BTC`와 Binance US `BTCUSD`의 일별 종가를 사용합니다.
+  김치 프리미엄은 `업비트 BTC/KRW ÷ (Binance US BTC/USD × 달러/원) − 1`로
+  계산하며, 주말에는 직전 달러/원 환율을 이어서 사용합니다. USDT 가격이나
+  USDT 프리미엄은 사용하지 않습니다.
+- VTI는 미국 전체 주식 시장 ETF의 Yahoo Finance 일별 종가입니다.
 
 ## 구조
 
@@ -45,6 +53,8 @@ data/policy.json                   # 한국/일본/미국 기준금리 변경 �
 data/pce.json                      # 월별 근원 PCE 지수와 전년동월비/전월비
 data/yields.json                   # 누적된 미국 국채 2/5/10/30년 금리
 data/futures.json                  # 누적된 금/WTI/브렌트 선물 종가
+data/crypto.json                   # 누적된 비트코인 업비트 원화/Binance US 달러 가격
+data/stocks.json                   # 누적된 VTI 종가
 site/                              # 정적 대시보드 (index.html, app.js, styles.css)
 src/financial_report/              # 수집/병합 CLI
 tests/                             # 단위 테스트
@@ -73,7 +83,7 @@ uv run financial-report fetch --data data/rates.json
 # 1-1) 기존 이력의 달러/엔을 Yahoo 3년치로 한 번 채우기
 uv run financial-report fetch-usdjpy --data data/rates.json --days 1200
 
-# 2) 국채 금리, 선물, 달러 인덱스 받아오기
+# 2) 국채 금리, 선물, 달러 인덱스, 비트코인, VTI 받아오기
 uv run financial-report fetch-markets --data-dir data
 
 # 3) 기준금리 받아오기
@@ -84,7 +94,7 @@ uv run financial-report fetch-pce --data data/pce.json
 
 # 5) 미리보기
 mkdir -p site/data
-cp data/rates.json data/dollar.json data/policy.json data/pce.json data/yields.json data/futures.json site/data/
+cp data/rates.json data/dollar.json data/policy.json data/pce.json data/yields.json data/futures.json data/crypto.json data/stocks.json site/data/
 python3 -m http.server 8000 -d site
 ```
 
@@ -107,6 +117,8 @@ uv run financial-report fetch-markets --group yields       # 국채만
 uv run financial-report fetch-markets --group yields --days 1200 --force  # 2년물 포함 3년치 백필
 uv run financial-report fetch-markets --group futures      # 선물만
 uv run financial-report fetch-markets --group dollar       # 달러 인덱스만
+uv run financial-report fetch-markets --group crypto       # 비트코인만
+uv run financial-report fetch-markets --group stocks       # VTI만
 uv run financial-report fetch-markets --days 1200 --force  # 3년치 백필
 uv run financial-report fetch-markets --dry-run            # 결과만 확인
 uv run financial-report fetch-markets --skip-if-fresh 180  # 3시간 내 갱신됐으면 건너뜀
@@ -197,6 +209,18 @@ KST 재시도는 첫 실행이 이미 갱신한 경우 건너뜁니다. 워크�
   실패하면 Eastmoney의 연속 계약으로 전환합니다. 두 출처의 값은 소수점 단위까지
   일치하는 것을 확인했습니다. 당일 진행 중인 세션은 제외하므로 최신 값은 직전
   거래일 종가입니다.
+- **비트코인**: 업비트 공개 API의 `KRW-BTC` 일별 캔들 종가와 Binance US 공개
+  API의 `BTCUSD` 일별 kline 종가를 사용합니다. Binance.com은 미국 러너에서
+  차단되는 경우가 있어 실제 USD 쌍을 제공하는 Binance US를 사용하며, USDT
+  가격은 사용하지 않습니다. 두 거래소의 마감 시각이 달라 같은 날짜에 한쪽
+  가격만 있을 수 있고, 이 경우에도 나머지 시리즈는 계속 갱신됩니다.
+- **김치 프리미엄**: 화면에서 `업비트 BTC/KRW ÷ (Binance US BTC/USD × 달러/원)
+  − 1`로 계산합니다. 달러/원은 `data/rates.json`의 값을 사용하며, 주말처럼 새
+  환율이 없는 날은 직전 영업일 환율을 이어서 적용합니다. 별도 파일로 저장하지
+  않습니다.
+- **VTI**: Yahoo Finance의 `VTI` 일별 종가를 우선 사용하고, Yahoo가 요청을
+  제한하면 Nasdaq의 공개 historical API로 전환합니다. 미국 전체 주식 시장을
+  추종하는 ETF 가격이며, 배당이나 환율을 반영한 총수익이 아닌 종가입니다.
 - 시장 휴장일이나 출처 장애로 새 값이 없으면 직전 데이터가 유지되고, 96시간
   이상 갱신되지 않은 그룹에는 **갱신 지연** 배지가 표시됩니다.
 - 모든 값은 참고용이며 실제 거래 가격과 다를 수 있습니다.
@@ -205,9 +229,9 @@ KST 재시도는 첫 실행이 이미 갱신한 경우 건너뜁니다. 워크�
 
 **Yahoo가 `429 Too Many Requests`를 반환하는 경우**
 Yahoo의 비공식 API는 공유 IP에 대해 요청을 제한합니다. 자동으로 재시도하고
-Frankfurter로 전환하므로 화면은 계속 동작합니다. 달러 인덱스는 Frankfurter
-대체가 없어 Yahoo가 실패하면 직전 값을 유지합니다. GitHub Actions 러너에서는
-대부분 정상적으로 수집됩니다.
+Frankfurter로 전환하므로 화면은 계속 동작합니다. VTI는 Nasdaq으로 전환하며,
+달러 인덱스는 Frankfurter 대체가 없어 Yahoo가 실패하면 직전 값을 유지합니다.
+GitHub Actions 러너에서는 대부분 정상적으로 수집됩니다.
 
 **Eastmoney가 `502`를 반환하는 경우**
 Eastmoney는 호스트별로 간헐적으로 차단됩니다. 수집기는 `push2his` →

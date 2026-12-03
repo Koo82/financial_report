@@ -15,7 +15,7 @@
     />
     <meta
       name="description"
-      content="환율, 달러 인덱스, 기준금리, 미국 근원 PCE, 미국 국채 금리, 금과 원유 선물을 매일 확인하는 대시보드"
+      content="환율, 달러 인덱스, 기준금리, 미국 근원 PCE, 미국 국채 금리, 금과 원유 선물, 비트코인과 VTI를 매일 확인하는 대시보드"
     />
     <title>오늘의 시장</title>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -673,6 +673,187 @@
         </div>
       </section>
 
+      <section class="section" aria-labelledby="assets-title">
+        <div class="section-head">
+          <div class="section-title">
+            <h2 id="assets-title">투자 자산</h2>
+            <span class="stale-badge" id="crypto-stale" hidden>갱신 지연</span>
+            <span class="stale-badge" id="stocks-stale" hidden>갱신 지연</span>
+          </div>
+          <p class="section-sub" id="assets-asof">—</p>
+        </div>
+
+        <div class="cards">
+          <article class="card card--compact card--btc-krw">
+            <div class="card-head">
+              <h3>비트코인</h3>
+              <span class="code">BTC/KRW · 업비트</span>
+            </div>
+            <p class="rate">
+              <span id="btc-krw-rate" class="placeholder">—</span
+              ><span class="unit">원</span>
+            </p>
+            <p class="delta flat" id="btc-krw-delta">—</p>
+            <p class="card-meta" id="btc-krw-meta">—</p>
+          </article>
+
+          <article class="card card--compact card--btc-usd">
+            <div class="card-head">
+              <h3>비트코인</h3>
+              <span class="code">BTC/USD · Binance US</span>
+            </div>
+            <p class="rate">
+              <span id="btc-usd-rate" class="placeholder">—</span
+              ><span class="unit">달러</span>
+            </p>
+            <p class="delta flat" id="btc-usd-delta">—</p>
+            <p class="card-meta" id="btc-usd-meta">—</p>
+          </article>
+
+          <article class="card card--compact card--premium">
+            <div class="card-head">
+              <h3>김치 프리미엄</h3>
+              <span class="code">업비트 ÷ Binance US 환산</span>
+            </div>
+            <p class="rate">
+              <span id="premium-rate" class="placeholder">—</span
+              ><span class="unit">%</span>
+            </p>
+            <p class="delta flat" id="premium-delta">—</p>
+            <p class="card-meta" id="premium-meta">—</p>
+          </article>
+
+          <article class="card card--compact card--vti">
+            <div class="card-head">
+              <h3>VTI</h3>
+              <span class="code">미국 전체 주식 ETF · Yahoo → Nasdaq</span>
+            </div>
+            <p class="rate">
+              <span id="vti-rate" class="placeholder">—</span
+              ><span class="unit">달러</span>
+            </p>
+            <p class="delta flat" id="vti-delta">—</p>
+            <p class="card-meta" id="vti-meta">—</p>
+          </article>
+        </div>
+
+        <div class="panel chart-panel" aria-label="비트코인과 김치 프리미엄 추이">
+          <div class="chart-block">
+            <div class="chart-head">
+              <p class="chart-name">
+                <span class="dot dot--btc-krw"></span>
+                <span>비트코인 · 업비트</span>
+                <span class="chart-unit">원</span>
+                <strong id="legend-btc-krw">—</strong>
+              </p>
+              <p class="chart-range" id="range-btc-krw">—</p>
+            </div>
+            <div class="chart-wrap">
+              <svg
+                id="chart-btc-krw"
+                class="chart-svg"
+                role="img"
+                aria-label="업비트 비트코인 원화 가격 추이 선 그래프"
+                viewBox="0 0 720 180"
+              ></svg>
+              <div class="chart-tooltip" id="tooltip-btc-krw" hidden></div>
+              <p class="chart-empty" id="empty-btc-krw" hidden>
+                표시할 데이터가 아직 충분하지 않아요.
+              </p>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head">
+              <p class="chart-name">
+                <span class="dot dot--btc-usd"></span>
+                <span>비트코인 · Binance US</span>
+                <span class="chart-unit">$</span>
+                <strong id="legend-btc-usd">—</strong>
+              </p>
+              <p class="chart-range" id="range-btc-usd">—</p>
+            </div>
+            <div class="chart-wrap">
+              <svg
+                id="chart-btc-usd"
+                class="chart-svg"
+                role="img"
+                aria-label="Binance US 비트코인 달러 가격 추이 선 그래프"
+                viewBox="0 0 720 180"
+              ></svg>
+              <div class="chart-tooltip" id="tooltip-btc-usd" hidden></div>
+              <p class="chart-empty" id="empty-btc-usd" hidden>
+                표시할 데이터가 아직 충분하지 않아요.
+              </p>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head">
+              <p class="chart-name">
+                <span class="dot dot--premium"></span>
+                <span>김치 프리미엄</span>
+                <span class="chart-unit">%</span>
+                <strong id="legend-premium">—</strong>
+              </p>
+              <p class="chart-range" id="range-premium">—</p>
+            </div>
+            <div class="chart-wrap">
+              <svg
+                id="chart-premium"
+                class="chart-svg"
+                role="img"
+                aria-label="김치 프리미엄 추이 선 그래프"
+                viewBox="0 0 720 180"
+              ></svg>
+              <div class="chart-tooltip" id="tooltip-premium" hidden></div>
+              <p class="chart-empty" id="empty-premium" hidden>
+                표시할 데이터가 아직 충분하지 않아요.
+              </p>
+            </div>
+          </div>
+
+          <div class="chart-axis" aria-hidden="true">
+            <span id="axis-crypto-start">—</span>
+            <span class="axis-mid" id="axis-crypto-mid" hidden>—</span>
+            <span id="axis-crypto-end">—</span>
+          </div>
+        </div>
+
+        <div class="panel chart-panel" aria-label="VTI 추이">
+          <div class="chart-block">
+            <div class="chart-head">
+              <p class="chart-name">
+                <span class="dot dot--vti"></span>
+                <span>VTI</span>
+                <span class="chart-unit">$</span>
+                <strong id="legend-vti">—</strong>
+              </p>
+              <p class="chart-range" id="range-vti">—</p>
+            </div>
+            <div class="chart-wrap">
+              <svg
+                id="chart-vti"
+                class="chart-svg"
+                role="img"
+                aria-label="VTI 주가 추이 선 그래프"
+                viewBox="0 0 720 180"
+              ></svg>
+              <div class="chart-tooltip" id="tooltip-vti" hidden></div>
+              <p class="chart-empty" id="empty-vti" hidden>
+                표시할 데이터가 아직 충분하지 않아요.
+              </p>
+            </div>
+          </div>
+
+          <div class="chart-axis" aria-hidden="true">
+            <span id="axis-stocks-start">—</span>
+            <span class="axis-mid" id="axis-stocks-mid" hidden>—</span>
+            <span id="axis-stocks-end">—</span>
+          </div>
+        </div>
+      </section>
+
       <footer class="foot">
         <p>
           출처: <span id="source-text">—</span><br />
@@ -687,8 +868,12 @@
           일별 종가입니다. 10년–2년 스프레드는 두 금리의 차이(%p)입니다.
           기준금리는 한국은행·일본은행·미국 연준의 정책금리이며, 미국은
           목표범위로 표시합니다. 근원 PCE는 미국 경제분석국(BEA)이 발표하는 월별
-          개인소비지출 물가지수에서 계산한 전년동월비·전월비입니다. 표시된 값은
-          참고용이며 실제 거래 가격과 다를 수 있습니다.
+          개인소비지출 물가지수에서 계산한 전년동월비·전월비입니다. 비트코인은
+          업비트 원화 가격과 Binance US 달러 가격을 사용하고, 김치 프리미엄은
+          Binance US 달러 가격에 달러/원을 곱해 원화로 환산한 뒤 업비트 가격과
+          비교해 계산합니다. VTI는 Yahoo Finance를 우선 사용하고 실패하면 Nasdaq
+          종가로 대체합니다. 표시된 값은 참고용이며 실제 거래 가격과 다를 수
+          있습니다.
         </p>
       </footer>
     </main>

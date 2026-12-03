@@ -73,6 +73,41 @@ const FUTURES_SERIES = [
   },
 ];
 
+const CRYPTO_SERIES = [
+  {
+    key: "btc_krw",
+    label: "비트코인 · 업비트",
+    card: "btc-krw",
+    cssVar: "--btc-krw",
+    format: "krw0",
+  },
+  {
+    key: "btc_usd",
+    label: "비트코인 · Binance US",
+    card: "btc-usd",
+    cssVar: "--btc-usd",
+    format: "usd",
+  },
+];
+
+const PREMIUM_SERIES = {
+  key: "premium",
+  label: "김치 프리미엄",
+  card: "premium",
+  cssVar: "--premium",
+  format: "premium",
+};
+
+const STOCK_SERIES = [
+  {
+    key: "vti",
+    label: "VTI",
+    card: "vti",
+    cssVar: "--vti",
+    format: "usd",
+  },
+];
+
 const POLICY_SERIES = [
   {
     key: "kr",
@@ -182,6 +217,35 @@ const CHARTS = [
     area: false,
     legend: null,
   },
+  {
+    id: "btc-krw",
+    group: "crypto",
+    series: [CRYPTO_SERIES[0]],
+    area: true,
+    legend: "legend-btc-krw",
+  },
+  {
+    id: "btc-usd",
+    group: "crypto",
+    series: [CRYPTO_SERIES[1]],
+    area: true,
+    legend: "legend-btc-usd",
+  },
+  {
+    id: "premium",
+    group: "crypto",
+    series: [PREMIUM_SERIES],
+    area: true,
+    legend: "legend-premium",
+    zero: true,
+  },
+  {
+    id: "vti",
+    group: "stocks",
+    series: [STOCK_SERIES[0]],
+    area: true,
+    legend: "legend-vti",
+  },
 ];
 
 const RANGE_LABELS = {
@@ -206,6 +270,8 @@ const SOURCE_LABELS = {
   eastmoney: "Eastmoney",
   "ecos+fred+bis": "한국은행 ECOS · BIS · FRED",
   fred: "FRED · BEA",
+  "upbit+binance-us": "업비트 · Binance US",
+  nasdaq: "Nasdaq",
 };
 
 const W = 720;
@@ -223,6 +289,10 @@ const signedFmt = new Intl.NumberFormat("ko-KR", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
   signDisplay: "always",
+});
+
+const krw0Fmt = new Intl.NumberFormat("ko-KR", {
+  maximumFractionDigits: 0,
 });
 
 const updatedFmt = new Intl.DateTimeFormat("ko-KR", {
@@ -258,6 +328,8 @@ const state = {
     pce: { payload: null, points: [], error: null },
     yields: { payload: null, points: [], error: null },
     futures: { payload: null, points: [], error: null },
+    crypto: { payload: null, points: [], error: null },
+    stocks: { payload: null, points: [], error: null },
   },
   charts: {},
 };
@@ -295,9 +367,11 @@ function formatMonth(iso) {
 function formatValue(series, value) {
   if (series.format === "spread") return `${signedFmt.format(value)}%p`;
   if (series.format === "percent") return `${numberFmt.format(value)}%`;
+  if (series.format === "premium") return `${signedFmt.format(value)}%`;
   if (series.format === "usd") return `$${numberFmt.format(value)}`;
   if (series.format === "jpy") return `${numberFmt.format(value)}엔`;
   if (series.format === "index") return numberFmt.format(value);
+  if (series.format === "krw0") return `${krw0Fmt.format(value)}원`;
   return `${numberFmt.format(value)}원`;
 }
 
@@ -454,6 +528,55 @@ function parseYields(payload) {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+function parseCrypto(payload) {
+  const keys = CRYPTO_SERIES.map((series) => series.key);
+
+  return (Array.isArray(payload?.points) ? payload.points : [])
+    .map((raw) => {
+      const point = { date: String(raw?.date ?? "") };
+      for (const key of keys) {
+        const value = Number(raw?.[key]);
+        point[key] = Number.isFinite(value) && value > 0 ? value : Number.NaN;
+      }
+      return point;
+    })
+    .filter(
+      (point) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(point.date) &&
+        keys.some((key) => Number.isFinite(point[key])),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function applyCryptoPremium() {
+  const crypto = state.groups.crypto;
+  const fx = state.groups.fx;
+  if (crypto.points.length === 0 || fx.points.length === 0) return;
+
+  const fxByDay = new Map();
+  for (const point of fx.points) {
+    if (Number.isFinite(point.usdKrw)) fxByDay.set(point.date, point.usdKrw);
+  }
+
+  const fxDates = [...fxByDay.keys()].sort();
+  let index = -1;
+  let rate = Number.NaN;
+
+  for (const point of crypto.points) {
+    while (index + 1 < fxDates.length && fxDates[index + 1] <= point.date) {
+      index += 1;
+      rate = fxByDay.get(fxDates[index]);
+    }
+
+    point.premium =
+      Number.isFinite(rate) &&
+      Number.isFinite(point.btc_krw) &&
+      Number.isFinite(point.btc_usd)
+        ? (point.btc_krw / (point.btc_usd * rate) - 1) * 100
+        : Number.NaN;
+  }
+}
+
 async function fetchPayload(file) {
   const response = await fetch(`data/${file}?t=${Date.now()}`, {
     cache: "no-store",
@@ -499,6 +622,17 @@ async function load() {
       name: "futures",
       file: "futures.json",
       keys: FUTURES_SERIES.map((s) => s.key),
+    },
+    {
+      name: "crypto",
+      file: "crypto.json",
+      keys: CRYPTO_SERIES.map((series) => series.key),
+      parse: parseCrypto,
+    },
+    {
+      name: "stocks",
+      file: "stocks.json",
+      keys: STOCK_SERIES.map((series) => series.key),
     },
   ];
 
@@ -547,6 +681,8 @@ async function load() {
       pce: "미국 물가",
       yields: "미국 국채",
       futures: "원자재 선물",
+      crypto: "비트코인",
+      stocks: "VTI",
     };
     showError(
       `일부 데이터를 불러오지 못했어요: ${failed
@@ -557,6 +693,7 @@ async function load() {
     $("error").hidden = true;
   }
 
+  applyCryptoPremium();
   renderAll();
 }
 
@@ -591,6 +728,9 @@ function renderAll() {
   renderPce();
   renderYields();
   renderFutures();
+  renderCrypto();
+  renderStocks();
+  renderAssetsAsOf();
   renderCharts();
 
   const fxLabel = sourceLabel(state.groups.fx);
@@ -610,7 +750,15 @@ function renderAll() {
   const pceLabel = state.groups.pce.points.length
     ? sourceLabel(state.groups.pce)
     : "FRED · BEA";
-  $("source-text").textContent = `${fxSources} · ${policyLabel} · ${pceLabel} · 미국 재무부 · ${futuresLabel}`;
+  const cryptoLabel = state.groups.crypto.points.length
+    ? sourceLabel(state.groups.crypto)
+    : "업비트 · Binance US";
+  const stocksLabel = state.groups.stocks.points.length
+    ? sourceLabel(state.groups.stocks)
+    : "Yahoo Finance";
+  $("source-text").textContent =
+    `${fxSources} · ${policyLabel} · ${pceLabel} · 미국 재무부 · ` +
+    `${futuresLabel} · 비트코인 ${cryptoLabel} · VTI ${stocksLabel}`;
   $("source-note").hidden = state.groups.fx.payload?.source !== "frankfurter";
 }
 
@@ -767,6 +915,79 @@ function renderFutures() {
 
   $("futures-asof").textContent = asOf(group);
   setStale("futures", group);
+}
+
+function renderCrypto() {
+  const group = state.groups.crypto;
+
+  for (const series of CRYPTO_SERIES) {
+    const { latest, previous } = latestPairFor(group, series.key);
+    if (!latest) {
+      setCardEmpty(series.card);
+      continue;
+    }
+
+    const rate = $(`${series.card}-rate`);
+    rate.classList.remove("placeholder");
+    rate.textContent =
+      series.format === "krw0"
+        ? krw0Fmt.format(latest[series.key])
+        : numberFmt.format(latest[series.key]);
+    renderDelta(
+      series.card,
+      latest,
+      previous,
+      series,
+      series.format === "krw0" ? "krw" : "usd",
+      0.005,
+    );
+  }
+
+  const { latest, previous } = latestPairFor(group, "premium");
+  if (!latest) {
+    setCardEmpty(PREMIUM_SERIES.card);
+  } else {
+    const rate = $(`${PREMIUM_SERIES.card}-rate`);
+    rate.classList.remove("placeholder");
+    rate.textContent = signedFmt.format(latest.premium);
+    renderDelta(
+      PREMIUM_SERIES.card,
+      latest,
+      previous,
+      PREMIUM_SERIES,
+      "percent",
+      0.005,
+    );
+  }
+
+  setStale("crypto", group);
+}
+
+function renderStocks() {
+  const group = state.groups.stocks;
+  const series = STOCK_SERIES[0];
+  const { latest, previous } = latestPairFor(group, series.key);
+
+  if (!latest) {
+    setCardEmpty(series.card);
+  } else {
+    const rate = $(`${series.card}-rate`);
+    rate.classList.remove("placeholder");
+    rate.textContent = numberFmt.format(latest[series.key]);
+    renderDelta(series.card, latest, previous, series, "usd", 0.005);
+  }
+
+  setStale("stocks", group);
+}
+
+function renderAssetsAsOf() {
+  const crypto = state.groups.crypto;
+  const stocks = state.groups.stocks;
+  const cryptoText = crypto.points.length
+    ? asOf(crypto)
+    : "비트코인 데이터 없음";
+  const stocksText = stocks.points.length ? asOf(stocks) : "VTI 데이터 없음";
+  $("assets-asof").textContent = `${cryptoText} · ${stocksText}`;
 }
 
 function policyKeys(def) {
@@ -983,6 +1204,8 @@ function renderCharts() {
   renderAxis("pce", state.groups.pce, state.pceRangeDays);
   renderAxis("yields", state.groups.yields, state.rangeDays);
   renderAxis("futures", state.groups.futures, state.rangeDays);
+  renderAxis("crypto", state.groups.crypto, state.rangeDays);
+  renderAxis("stocks", state.groups.stocks, state.rangeDays);
 }
 
 function renderAxis(prefix, group, days = state.rangeDays) {
@@ -1258,6 +1481,9 @@ function formatExtent(item, min, max) {
   if (item.format === "percent") {
     return `${numberFmt.format(min)} – ${numberFmt.format(max)}%`;
   }
+  if (item.format === "premium") {
+    return `${signedFmt.format(min)} – ${signedFmt.format(max)}%`;
+  }
   if (item.format === "usd") {
     return `$${numberFmt.format(min)} – $${numberFmt.format(max)}`;
   }
@@ -1266,6 +1492,9 @@ function formatExtent(item, min, max) {
   }
   if (item.format === "index") {
     return `${numberFmt.format(min)} – ${numberFmt.format(max)}`;
+  }
+  if (item.format === "krw0") {
+    return `${krw0Fmt.format(min)} – ${krw0Fmt.format(max)}원`;
   }
   return `${numberFmt.format(min)} – ${numberFmt.format(max)}원`;
 }

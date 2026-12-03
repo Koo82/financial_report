@@ -67,7 +67,7 @@ jobs:
           fi
           uv run financial-report fetch "${args[@]}"
 
-      - name: Fetch yields, futures, and dollar index
+      - name: Fetch yields, futures, dollar index, crypto, and VTI
         continue-on-error: true
         env:
           FORCE: ${{ inputs.force }}
