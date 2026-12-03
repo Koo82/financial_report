@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "stocks",
-  "updatedAt": "2026-12-03T17:43:24+09:00",
+  "updatedAt": "2026-12-04T02:05:56+09:00",
   "source": "nasdaq",
   "series": [
     "vti"
