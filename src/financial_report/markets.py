@@ -12,6 +12,7 @@ from pathlib import Path
 from . import (
     binance,
     eastmoney,
+    frankfurter,
     nasdaq,
     sina,
     store,
@@ -71,6 +72,14 @@ GROUPS = {
 
 def _dxy_points(days: int) -> list[timeseries.SeriesPoint]:
     quotes = yahoo.fetch_dxy(days=days)
+    return [
+        timeseries.SeriesPoint(day, {"dxy": value})
+        for day, value in sorted(quotes.items())
+    ]
+
+
+def _dxy_points_frankfurter(days: int) -> list[timeseries.SeriesPoint]:
+    quotes = frankfurter.fetch_dxy(days=days)
     return [
         timeseries.SeriesPoint(day, {"dxy": value})
         for day, value in sorted(quotes.items())
@@ -141,7 +150,10 @@ def build_sources(name: str, days: int) -> list[Source]:
             ("eastmoney", lambda: eastmoney.fetch_points(days=days)),
         ]
     if name == "dollar":
-        return [("yahoo", lambda: _dxy_points(days))]
+        return [
+            ("yahoo", lambda: _dxy_points(days)),
+            ("frankfurter+dxy", lambda: _dxy_points_frankfurter(days)),
+        ]
     if name == "crypto":
         return [
             (

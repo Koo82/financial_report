@@ -139,6 +139,31 @@ class RunFetchMarketsTests(unittest.TestCase):
         assert payload
         self.assertEqual(payload["source"], "backup")
 
+    def test_dollar_falls_back_when_yahoo_fails(self) -> None:
+        def broken() -> list[timeseries.SeriesPoint]:
+            raise RuntimeError("blocked")
+
+        code = markets.run_fetch_markets(
+            self.data_dir,
+            ("dollar",),
+            now=self.now,
+            sources_by_group={
+                "dollar": [
+                    ("yahoo", broken),
+                    ("frankfurter+dxy", dollar_points),
+                ]
+            },
+        )
+
+        self.assertEqual(code, 0)
+        payload = timeseries.load(self.data_dir / "dollar.json")
+        assert payload
+        self.assertEqual(payload["source"], "frankfurter+dxy")
+        self.assertEqual(
+            payload["points"][0],
+            {"date": "2026-11-24", "dxy": 103.81},
+        )
+
     def test_failed_group_keeps_existing_file(self) -> None:
         original = timeseries.merge(
             None,
@@ -251,10 +276,10 @@ class BuildSourcesTests(unittest.TestCase):
     def test_dollar_series_is_dxy(self) -> None:
         self.assertEqual(markets.GROUPS["dollar"].series, ("dxy",))
 
-    def test_dollar_uses_yahoo(self) -> None:
+    def test_dollar_prefers_yahoo_then_frankfurter(self) -> None:
         self.assertEqual(
             [name for name, _ in markets.build_sources("dollar", 1200)],
-            ["yahoo"],
+            ["yahoo", "frankfurter+dxy"],
         )
 
     def test_dollar_source_converts_quotes(self) -> None:
@@ -269,6 +294,20 @@ class BuildSourcesTests(unittest.TestCase):
         self.assertEqual(
             points,
             [timeseries.SeriesPoint("2026-11-24", {"dxy": 103.81})],
+        )
+
+    def test_dollar_frankfurter_source_converts_quotes(self) -> None:
+        quotes = {"2026-11-25": 104.0368}
+        with patch.object(
+            markets.frankfurter, "fetch_dxy", return_value=quotes
+        ) as fetch:
+            source = markets.build_sources("dollar", 14)[1][1]
+            points = source()
+
+        fetch.assert_called_once_with(days=14)
+        self.assertEqual(
+            points,
+            [timeseries.SeriesPoint("2026-11-25", {"dxy": 104.0368})],
         )
 
     def test_crypto_series_has_krw_and_usd(self) -> None:

@@ -16,6 +16,20 @@ from .store import Point
 BASE_URL = "https://api.frankfurter.dev/v1"
 USER_AGENT = "financial-report/0.1 (+https://github.com/)"
 
+# ICE US Dollar Index: 50.14348112 × EURUSD^-0.576 × USDJPY^0.136 × ...
+# Frankfurter reports units per USD, so the inverse EUR/GBP quotes turn the
+# negative exponents into positive ones: EUR^0.576 and GBP^0.119.
+DXY_CONSTANT = 50.14348112
+DXY_SYMBOLS = ("EUR", "JPY", "GBP", "CAD", "SEK", "CHF")
+DXY_WEIGHTS = {
+    "EUR": 0.576,
+    "JPY": 0.136,
+    "GBP": 0.119,
+    "CAD": 0.091,
+    "SEK": 0.042,
+    "CHF": 0.036,
+}
+
 
 class FrankfurterError(RuntimeError):
     """Raised when Frankfurter cannot be reached or returns unusable data."""
@@ -105,6 +119,77 @@ def parse_payload(payload: Mapping[str, Any]) -> list[Point]:
         raise FrankfurterError("Frankfurter returned no usable rates")
 
     return sorted(points, key=lambda point: point.date)
+
+
+def compute_dxy(row: Mapping[str, Any]) -> float | None:
+    """Rebuild the ICE US Dollar Index from USD-based FX rates.
+
+    ``row`` must hold units of each currency per US dollar, which is what
+    Frankfurter returns for ``base=USD``.
+    """
+
+    index = DXY_CONSTANT
+    for code, weight in DXY_WEIGHTS.items():
+        try:
+            rate = float(row[code])
+        except (KeyError, TypeError, ValueError):
+            return None
+        if not math.isfinite(rate) or rate <= 0:
+            return None
+        index *= rate**weight
+    return round(index, 4)
+
+
+def parse_dxy_payload(payload: Mapping[str, Any]) -> dict[str, float]:
+    """Parse a Frankfurter response into ``{date: DXY}``, sorted oldest-first."""
+
+    rates = payload.get("rates")
+    if not isinstance(rates, Mapping):
+        raise FrankfurterError("Frankfurter payload has no rates")
+
+    rows: list[tuple[str, Mapping[str, Any]]] = []
+    if "date" in payload and isinstance(rates.get("EUR"), (int, float)):
+        rows.append((str(payload["date"]), rates))
+    else:
+        for day, row in rates.items():
+            if isinstance(row, Mapping):
+                rows.append((str(day), row))
+
+    series: dict[str, float] = {}
+    for day, row in rows:
+        try:
+            date.fromisoformat(day)
+        except ValueError:
+            continue
+        value = compute_dxy(row)
+        if value is not None:
+            series[day] = value
+
+    if not series:
+        raise FrankfurterError("Frankfurter returned no usable dollar index values")
+
+    return dict(sorted(series.items()))
+
+
+def fetch_dxy(
+    days: int = 1200,
+    *,
+    timeout: float = 20.0,
+    attempts: int = 2,
+    sleep: Callable[[float], None] | None = None,
+) -> dict[str, float]:
+    """Compute ``{date: DXY}`` from ECB reference rates for the last ``days``."""
+
+    end = date.today()
+    start = end - timedelta(days=days)
+    payload = _get_json(
+        f"/{start.isoformat()}..{end.isoformat()}",
+        {"base": "USD", "symbols": ",".join(DXY_SYMBOLS)},
+        timeout=timeout,
+        attempts=attempts,
+        sleep=sleep,
+    )
+    return parse_dxy_payload(payload)
 
 
 def fetch_points(

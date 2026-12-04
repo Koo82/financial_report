@@ -265,6 +265,7 @@ const PCE_RANGE_LABELS = {
 const SOURCE_LABELS = {
   yahoo: "Yahoo Finance",
   frankfurter: "ECB 기준환율",
+  "frankfurter+dxy": "ECB 기준환율 · 자체 계산",
   treasury: "미국 재무부",
   sina: "Sina Finance",
   eastmoney: "Eastmoney",
