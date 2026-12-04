@@ -4,9 +4,7 @@ version = "0.1.0"
 description = "Daily FX, dollar index, policy-rate, Core PCE, US Treasury yield, and commodity futures dashboard published to GitHub Pages"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = [
-    "dotenv>=0.9.9",
-]
+dependencies = []
 
 [project.scripts]
 financial-report = "financial_report:main"

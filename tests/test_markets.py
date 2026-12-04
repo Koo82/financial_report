@@ -412,6 +412,28 @@ class BuildSourcesTests(unittest.TestCase):
             [timeseries.SeriesPoint("2026-12-02", {"vti": 364.51})],
         )
 
+    def test_etf1489_group_uses_kis_source(self) -> None:
+        self.assertEqual(markets.GROUPS["etf1489"].series, ("etf1489",))
+        self.assertEqual(markets.GROUPS["etf1489"].filename, "etf1489.json")
+        self.assertEqual(
+            [name for name, _ in markets.build_sources("etf1489", 1200)],
+            ["kis"],
+        )
+
+    def test_etf1489_source_converts_quotes(self) -> None:
+        quotes = {"2026-12-02": 3527.0}
+        with patch.object(
+            markets.kis, "fetch_etf1489", return_value=quotes
+        ) as fetch:
+            source = markets.build_sources("etf1489", 14)[0][1]
+            points = source()
+
+        fetch.assert_called_once_with(days=14)
+        self.assertEqual(
+            points,
+            [timeseries.SeriesPoint("2026-12-02", {"etf1489": 3527.0})],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

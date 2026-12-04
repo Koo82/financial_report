@@ -67,10 +67,16 @@ jobs:
           fi
           uv run financial-report fetch "${args[@]}"
 
-      - name: Fetch yields, futures, dollar index, crypto, and VTI
+      - name: Fetch yields, futures, dollar index, crypto, VTI, and Nikkei ETF
         continue-on-error: true
         env:
           FORCE: ${{ inputs.force }}
+          # KIS OpenAPI (TSE 1489): appkey/appsecret from repo secrets; base
+          # URL from an optional repo variable, falling back to the public
+          # default when unset.
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          KIS_BASE_URL: ${{ vars.KIS_BASE_URL }}
         run: |
           args=(--data-dir data --skip-if-fresh 180)
           if [ "${FORCE}" = "true" ]; then

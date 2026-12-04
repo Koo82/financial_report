@@ -679,6 +679,7 @@
             <h2 id="assets-title">투자 자산</h2>
             <span class="stale-badge" id="crypto-stale" hidden>갱신 지연</span>
             <span class="stale-badge" id="stocks-stale" hidden>갱신 지연</span>
+            <span class="stale-badge" id="etf1489-stale" hidden>갱신 지연</span>
           </div>
           <p class="section-sub" id="assets-asof">—</p>
         </div>
@@ -734,6 +735,19 @@
             </p>
             <p class="delta flat" id="vti-delta">—</p>
             <p class="card-meta" id="vti-meta">—</p>
+          </article>
+
+          <article class="card card--compact card--etf1489">
+            <div class="card-head">
+              <h3>닛케이225 고배당 ETF</h3>
+              <span class="code">TSE 1489 · NEXT FUNDS</span>
+            </div>
+            <p class="rate">
+              <span id="etf1489-rate" class="placeholder">—</span
+              ><span class="unit">엔</span>
+            </p>
+            <p class="delta flat" id="etf1489-delta">—</p>
+            <p class="card-meta" id="etf1489-meta">—</p>
           </article>
         </div>
 
@@ -850,6 +864,39 @@
             <span id="axis-stocks-start">—</span>
             <span class="axis-mid" id="axis-stocks-mid" hidden>—</span>
             <span id="axis-stocks-end">—</span>
+          </div>
+        </div>
+
+        <div class="panel chart-panel" aria-label="닛케이225 고배당 50 ETF 추이">
+          <div class="chart-block">
+            <div class="chart-head">
+              <p class="chart-name">
+                <span class="dot dot--etf1489"></span>
+                <span>NEXT FUNDS 닛케이225 고배당 50 ETF</span>
+                <span class="chart-unit">엔</span>
+                <strong id="legend-etf1489">—</strong>
+              </p>
+              <p class="chart-range" id="range-etf1489">—</p>
+            </div>
+            <div class="chart-wrap">
+              <svg
+                id="chart-etf1489"
+                class="chart-svg"
+                role="img"
+                aria-label="닛케이225 고배당 50 ETF 주가 추이 선 그래프"
+                viewBox="0 0 720 180"
+              ></svg>
+              <div class="chart-tooltip" id="tooltip-etf1489" hidden></div>
+              <p class="chart-empty" id="empty-etf1489" hidden>
+                표시할 데이터가 아직 충분하지 않아요.
+              </p>
+            </div>
+          </div>
+
+          <div class="chart-axis" aria-hidden="true">
+            <span id="axis-etf1489-start">—</span>
+            <span class="axis-mid" id="axis-etf1489-mid" hidden>—</span>
+            <span id="axis-etf1489-end">—</span>
           </div>
         </div>
       </section>

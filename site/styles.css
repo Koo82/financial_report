@@ -37,6 +37,7 @@
   --btc-usd: #3b82f6;
   --premium: #14b8a6;
   --vti: #8b5cf6;
+  --etf1489: #e11d48;
 
   --chart-grid: rgba(100, 116, 139, 0.18);
   --tooltip-bg: #0f172a;
@@ -84,6 +85,7 @@
     --btc-usd: #60a5fa;
     --premium: #2dd4bf;
     --vti: #a78bfa;
+    --etf1489: #fda4af;
 
     --chart-grid: rgba(150, 165, 189, 0.16);
     --tooltip-bg: #e8eefc;
@@ -391,6 +393,10 @@ h1 {
   --accent: var(--vti);
 }
 
+.card--etf1489 {
+  --accent: var(--etf1489);
+}
+
 .card--compact {
   padding: 16px 16px 14px;
 }
@@ -677,6 +683,10 @@ h1 {
 
 .dot--vti {
   background: var(--vti);
+}
+
+.dot--etf1489 {
+  background: var(--etf1489);
 }
 
 .chart-legend {

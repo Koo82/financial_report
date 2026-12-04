@@ -13,6 +13,7 @@ from . import (
     binance,
     eastmoney,
     frankfurter,
+    kis,
     nasdaq,
     sina,
     store,
@@ -66,6 +67,12 @@ GROUPS = {
         filename="stocks.json",
         kind="stocks",
         series=("vti",),
+    ),
+    "etf1489": Group(
+        name="etf1489",
+        filename="etf1489.json",
+        kind="stocks",
+        series=("etf1489",),
     ),
 }
 
@@ -141,6 +148,16 @@ def _vti_points_nasdaq(days: int) -> list[timeseries.SeriesPoint]:
     ]
 
 
+def _etf1489_points(days: int) -> list[timeseries.SeriesPoint]:
+    """TSE 1489 (NEXT FUNDS Nikkei 225 High Dividend Yield Stock 50), JPY."""
+
+    quotes = kis.fetch_etf1489(days=days)
+    return [
+        timeseries.SeriesPoint(day, {"etf1489": value})
+        for day, value in sorted(quotes.items())
+    ]
+
+
 def build_sources(name: str, days: int) -> list[Source]:
     if name == "yields":
         return [("treasury", lambda: treasury.fetch_points(days=days))]
@@ -166,6 +183,8 @@ def build_sources(name: str, days: int) -> list[Source]:
             ("yahoo", lambda: _vti_points(days)),
             ("nasdaq", lambda: _vti_points_nasdaq(days)),
         ]
+    if name == "etf1489":
+        return [("kis", lambda: _etf1489_points(days))]
     raise KeyError(name)
 
 
@@ -177,6 +196,7 @@ def run_fetch_markets(
         "dollar",
         "crypto",
         "stocks",
+        "etf1489",
     ),
     *,
     days: int | None = None,

@@ -10,6 +10,7 @@ from financial_report import net
 def response(body: bytes) -> MagicMock:
     result = MagicMock()
     result.headers.get_content_charset.return_value = "utf-8"
+    result.headers.items.return_value = []
     result.read.return_value = body
     result.__enter__.return_value = result
     result.__exit__.return_value = False

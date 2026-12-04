@@ -108,6 +108,16 @@ const STOCK_SERIES = [
   },
 ];
 
+const ETF1489_SERIES = [
+  {
+    key: "etf1489",
+    label: "닛케이225 고배당 50",
+    card: "etf1489",
+    cssVar: "--etf1489",
+    format: "jpy",
+  },
+];
+
 const POLICY_SERIES = [
   {
     key: "kr",
@@ -246,6 +256,13 @@ const CHARTS = [
     area: true,
     legend: "legend-vti",
   },
+  {
+    id: "etf1489",
+    group: "etf1489",
+    series: [ETF1489_SERIES[0]],
+    area: true,
+    legend: "legend-etf1489",
+  },
 ];
 
 const RANGE_LABELS = {
@@ -273,6 +290,7 @@ const SOURCE_LABELS = {
   fred: "FRED · BEA",
   "upbit+binance-us": "업비트 · Binance US",
   nasdaq: "Nasdaq",
+  kis: "KIS OpenAPI",
 };
 
 const W = 720;
@@ -331,6 +349,7 @@ const state = {
     futures: { payload: null, points: [], error: null },
     crypto: { payload: null, points: [], error: null },
     stocks: { payload: null, points: [], error: null },
+    etf1489: { payload: null, points: [], error: null },
   },
   charts: {},
 };
@@ -635,6 +654,11 @@ async function load() {
       file: "stocks.json",
       keys: STOCK_SERIES.map((series) => series.key),
     },
+    {
+      name: "etf1489",
+      file: "etf1489.json",
+      keys: ETF1489_SERIES.map((series) => series.key),
+    },
   ];
 
   const results = await Promise.allSettled(
@@ -684,6 +708,7 @@ async function load() {
       futures: "원자재 선물",
       crypto: "비트코인",
       stocks: "VTI",
+      etf1489: "닛케이225 고배당 ETF",
     };
     showError(
       `일부 데이터를 불러오지 못했어요: ${failed
@@ -731,6 +756,7 @@ function renderAll() {
   renderFutures();
   renderCrypto();
   renderStocks();
+  renderEtf1489();
   renderAssetsAsOf();
   renderCharts();
 
@@ -757,9 +783,13 @@ function renderAll() {
   const stocksLabel = state.groups.stocks.points.length
     ? sourceLabel(state.groups.stocks)
     : "Yahoo Finance";
+  const etf1489Label = state.groups.etf1489.points.length
+    ? sourceLabel(state.groups.etf1489)
+    : "KIS OpenAPI";
   $("source-text").textContent =
     `${fxSources} · ${policyLabel} · ${pceLabel} · 미국 재무부 · ` +
-    `${futuresLabel} · 비트코인 ${cryptoLabel} · VTI ${stocksLabel}`;
+    `${futuresLabel} · 비트코인 ${cryptoLabel} · VTI ${stocksLabel} · ` +
+    `1489 ${etf1489Label}`;
   $("source-note").hidden = state.groups.fx.payload?.source !== "frankfurter";
 }
 
@@ -825,6 +855,13 @@ function renderDelta(
     delta.append(pct);
   } else if (mode === "percent") {
     delta.textContent = `${arrow} ${signedFmt.format(change)}%p`;
+  } else if (mode === "jpy") {
+    delta.append(`${arrow} ${numberFmt.format(Math.abs(change))}엔 `);
+    const percent = (change / previous[series.key]) * 100;
+    const pct = document.createElement("span");
+    pct.className = "pct";
+    pct.textContent = `(${signedFmt.format(percent)}%)`;
+    delta.append(pct);
   } else {
     delta.append(`${arrow} $${numberFmt.format(Math.abs(change))} `);
     const percent = (change / previous[series.key]) * 100;
@@ -981,6 +1018,23 @@ function renderStocks() {
   setStale("stocks", group);
 }
 
+function renderEtf1489() {
+  const group = state.groups.etf1489;
+  const series = ETF1489_SERIES[0];
+  const { latest, previous } = latestPairFor(group, series.key);
+
+  if (!latest) {
+    setCardEmpty(series.card);
+  } else {
+    const rate = $(`${series.card}-rate`);
+    rate.classList.remove("placeholder");
+    rate.textContent = numberFmt.format(latest[series.key]);
+    renderDelta(series.card, latest, previous, series, "jpy", 0.005);
+  }
+
+  setStale("etf1489", group);
+}
+
 function renderAssetsAsOf() {
   const crypto = state.groups.crypto;
   const stocks = state.groups.stocks;
@@ -988,7 +1042,10 @@ function renderAssetsAsOf() {
     ? asOf(crypto)
     : "비트코인 데이터 없음";
   const stocksText = stocks.points.length ? asOf(stocks) : "VTI 데이터 없음";
-  $("assets-asof").textContent = `${cryptoText} · ${stocksText}`;
+  const etf1489Text = state.groups.etf1489.points.length
+    ? asOf(state.groups.etf1489)
+    : "1489 데이터 없음";
+  $("assets-asof").textContent = `${cryptoText} · ${stocksText} · ${etf1489Text}`;
 }
 
 function policyKeys(def) {
@@ -1207,6 +1264,7 @@ function renderCharts() {
   renderAxis("futures", state.groups.futures, state.rangeDays);
   renderAxis("crypto", state.groups.crypto, state.rangeDays);
   renderAxis("stocks", state.groups.stocks, state.rangeDays);
+  renderAxis("etf1489", state.groups.etf1489, state.rangeDays);
 }
 
 function renderAxis(prefix, group, days = state.rangeDays) {

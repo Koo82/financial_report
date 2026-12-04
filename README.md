@@ -1,12 +1,14 @@
 # 오늘의 시장
 
 환율, 달러 인덱스, 기준금리, 미국 근원 PCE, 미국 국채 금리, 금과 원유 선물,
-비트코인과 VTI를 매일 한 번 갱신해서 보여주는 정적 대시보드입니다. GitHub
+비트코인, VTI, 닛케이225 고배당 ETF를 매일 한 번 갱신해서 보여주는 정적
+대시보드입니다. GitHub
 Actions가 하루 두 번 데이터를 받아 `data/` 아래 JSON에 쌓고, GitHub Pages로
 배포합니다. iPad에서는 Safari로 열고 **홈 화면에 추가**하면 앱처럼 사용할 수
 있습니다.
 
-- 서버나 데이터베이스가 필요 없고, 기준금리·근원 PCE만 무료 API 키를 사용합니다.
+- 서버나 데이터베이스가 필요 없고, 기준금리·근원 PCE는 무료 API 키를, 닛케이 ETF는
+  KIS OpenAPI 키를 사용합니다.
 - 일별 지표는 30일 / 90일 / 1년 / 3년 추이 차트를, 월별 근원 PCE는 1년 / 3년 /
   5년 / 10년 차트를 지원합니다.
 - 전일 대비 등락과 다크 모드를 지원합니다.
@@ -26,7 +28,7 @@ Actions가 하루 두 번 데이터를 받아 `data/` 아래 JSON에 쌓고, Git
 | 미국 물가 | 근원 PCE 전년동월비, 전월비 | FRED · BEA |
 | 미국 국채 | 2년물, 5년물, 10년물, 30년물 par yield(%), 10년–2년 스프레드 | 미국 재무부 |
 | 원자재 선물 | 금(GC), WTI 원유(CL), 브렌트 원유(OIL) | Sina Finance → Eastmoney |
-| 투자 자산 | 비트코인(BTC/KRW, BTC/USD), 김치 프리미엄, VTI | 업비트, Binance US, Yahoo Finance → Nasdaq |
+| 투자 자산 | 비트코인(BTC/KRW, BTC/USD), 김치 프리미엄, VTI, 닛케이225 고배당 50 ETF | 업비트, Binance US, Yahoo Finance → Nasdaq, KIS OpenAPI |
 
 - 기준금리는 각 중앙은행의 정책금리이며, 미국은 **목표범위**(예: 3.75–4.00%)로
   표시합니다. 일본은 BOJ 자체 API가 정책목표가 아닌 실제 콜금리만 제공하므로
@@ -42,6 +44,10 @@ Actions가 하루 두 번 데이터를 받아 `data/` 아래 JSON에 쌓고, Git
   계산하며, 주말에는 직전 달러/원 환율을 이어서 사용합니다. USDT 가격이나
   USDT 프리미엄은 사용하지 않습니다.
 - VTI는 미국 전체 주식 시장 ETF의 Yahoo Finance 일별 종가입니다.
+- 닛케이225 고배당 50 ETF(TSE `1489`, NEXT FUNDS)는 KIS OpenAPI의 해외주식
+  일별 시세(`HHDFS76240000`)를 사용합니다. 도쿄 증시 상장이라 국내주식
+  API가 아니라 해외주식 API를 쓰며, 분배금 반영(조정) 종가를 엔(JPY) 단위로
+  표시합니다.
 
 ## 구조
 
@@ -55,8 +61,9 @@ data/yields.json                   # 누적된 미국 국채 2/5/10/30년 금리
 data/futures.json                  # 누적된 금/WTI/브렌트 선물 종가
 data/crypto.json                   # 누적된 비트코인 업비트 원화/Binance US 달러 가격
 data/stocks.json                   # 누적된 VTI 종가
+data/etf1489.json                   # 누적된 닛케이225 고배당 50 ETF(TSE 1489) 조정 종가(엔)
 site/                              # 정적 대시보드 (index.html, app.js, styles.css)
-src/financial_report/              # 수집/병합 CLI
+src/financial_report/              # 수집/병합 CLI (KIS OpenAPI 클라이언트 포함)
 tests/                             # 단위 테스트
 ```
 
@@ -76,6 +83,23 @@ export ECOS_API_KEY="..."
 export FRED_API_KEY="..."
 ```
 
+닛케이225 고배당 ETF(TSE 1489)는 KIS OpenAPI 키가 필요합니다. 키는 프로세스
+환경변수(`KIS_APP_KEY`, `KIS_APP_SECRET`)로 지정할 수 있고, 없으면
+`~/.secrets/finance.env`(KEY=VALUE 형식)에서 읽어옵니다. `KIS_BASE_URL`도 같은
+순서로 읽으며 지정하지 않으면 공개 기본 주소(`https://openapi.koreainvestment.com`)
+를 사용합니다. 파일 경로가 다르면 `FINANCE_ENV`로 지정할 수 있고, 이 파일에는
+API 키 외에 다른 서비스 키(예: `ECOS_API_KEY`)도 같이 둘 수 있습니다.
+
+```bash
+# ~/.secrets/finance.env
+KIS_APP_KEY="..."
+KIS_APP_SECRET="..."
+# KIS_BASE_URL="https://openapi.koreainvestment.com"   # 생략 가능
+```
+
+KIS 키가 없어도 나머지 그룹(환율·국채·선물·비트코인·VTI 등)은 정상
+동작합니다.
+
 ```bash
 # 1) 환율 받아오기 (처음 실행 시 최근 3년 남짓을 채웁니다)
 uv run financial-report fetch --data data/rates.json
@@ -83,7 +107,7 @@ uv run financial-report fetch --data data/rates.json
 # 1-1) 기존 이력의 달러/엔을 Yahoo 3년치로 한 번 채우기
 uv run financial-report fetch-usdjpy --data data/rates.json --days 1200
 
-# 2) 국채 금리, 선물, 달러 인덱스, 비트코인, VTI 받아오기
+# 2) 국채 금리, 선물, 달러 인덱스, 비트코인, VTI, 닛케이 고배당 ETF 받아오기
 uv run financial-report fetch-markets --data-dir data
 
 # 3) 기준금리 받아오기
@@ -94,7 +118,7 @@ uv run financial-report fetch-pce --data data/pce.json
 
 # 5) 미리보기
 mkdir -p site/data
-cp data/rates.json data/dollar.json data/policy.json data/pce.json data/yields.json data/futures.json data/crypto.json data/stocks.json site/data/
+cp data/rates.json data/dollar.json data/policy.json data/pce.json data/yields.json data/futures.json data/crypto.json data/stocks.json data/etf1489.json site/data/
 python3 -m http.server 8000 -d site
 ```
 
@@ -119,6 +143,7 @@ uv run financial-report fetch-markets --group futures      # 선물만
 uv run financial-report fetch-markets --group dollar       # 달러 인덱스만
 uv run financial-report fetch-markets --group crypto       # 비트코인만
 uv run financial-report fetch-markets --group stocks       # VTI만
+uv run financial-report fetch-markets --group etf1489      # 닛케이225 고배당 ETF만
 uv run financial-report fetch-markets --days 1200 --force  # 3년치 백필
 uv run financial-report fetch-markets --dry-run            # 결과만 확인
 uv run financial-report fetch-markets --skip-if-fresh 180  # 3시간 내 갱신됐으면 건너뜀
@@ -168,6 +193,9 @@ uv run financial-report fetch-pce --data data/pce.json --days 3650 --force
 4. **Settings → Secrets and variables → Actions**에 API 키를 추가합니다.
    - `ECOS_API_KEY`: 한국은행 ECOS API 키
    - `FRED_API_KEY`: 미국 기준금리·근원 PCE용 FRED API 키
+   - `KIS_APP_KEY`, `KIS_APP_SECRET`: 닛케이225 고배당 ETF용 KIS OpenAPI 키
+   - (선택) `KIS_BASE_URL`: **Variables**에 KIS 기본 주소를 지정할 수 있으며,
+     지정하지 않으면 코드에서 공개 기본 주소를 사용합니다.
 5. **Actions** 탭 → `Daily market data` → **Run workflow**를 한 번 실행합니다.
    첫 push 시점에는 Pages 설정이 없어 배포가 한 번 실패할 수 있습니다. 3번을
    마친 뒤 다시 실행하면 됩니다. 첫 실행이 끝나면
@@ -224,6 +252,13 @@ KST 재시도는 첫 실행이 이미 갱신한 경우 건너뜁니다. 워크�
 - **VTI**: Yahoo Finance의 `VTI` 일별 종가를 우선 사용하고, Yahoo가 요청을
   제한하면 Nasdaq의 공개 historical API로 전환합니다. 미국 전체 주식 시장을
   추종하는 ETF 가격이며, 배당이나 환율을 반영한 총수익이 아닌 종가입니다.
+- **닛케이225 고배당 50 ETF**: KIS OpenAPI 해외주식 일별 시세
+  (`/uapi/overseas-price/v1/quotations/dailyprice`, TR ID `HHDFS76240000`,
+  `EXCD=TSE`, `SYMB=1489`)의 `MODP=1` 조정 종가(분배금 반영)를 사용합니다.
+  참고 날짜(`BYMD`) 기준 과거로 100개씩 페이지를 넘기며, 연속 조회 세션이
+  소진되면 가장 오래받은 날짜에서 세션을 새로 시작해 이어서 걷습니다.
+  토큰 발급은 1분당 1회로 제한되어 있어 실패 시 65초 후 한 번 재시도합니다.
+  토큰은 저장하지 않고 매 실행마다 새로 발급받습니다.
 - 시장 휴장일이나 출처 장애로 새 값이 없으면 직전 데이터가 유지되고, 96시간
   이상 갱신되지 않은 그룹에는 **갱신 지연** 배지가 표시됩니다.
 - 모든 값은 참고용이며 실제 거래 가격과 다를 수 있습니다.
@@ -247,6 +282,13 @@ Sina 데이터를 유지합니다.
 키가 없으면 한국(ECOS)과 미국(FRED)만 건너뛰고 일본(BIS)은 계속 갱신됩니다.
 근원 PCE도 같은 `FRED_API_KEY`를 사용하며, 실패하면 기존 `data/pce.json`을
 그대로 둡니다. 모든 출처가 실패하면 기존 `data/policy.json`도 유지됩니다.
+
+**닛케이225 고배당 ETF(1489)가 갱신되지 않는 경우**
+`KIS_APP_KEY`/`KIS_APP_SECRET`가 환경변수나 `~/.secrets/finance.env`에
+있는지, Actions에서는 저장소 Secrets에 추가되어 있는지 확인합니다. 키가 없거나
+제한에 걸리면 `etf1489.json`만 직전 값을 유지하고 다른 그룹은 정상 갱신됩니다.
+KIS는 요청 빈도가 높은 세션에서 `500`을 간헐적으로 반환하므로, 실패한 날에
+`force`로 한 번 더 실행하면 됩니다.
 
 **Actions가 멈춘 경우**
 GitHub는 저장소에 60일간 변경이 없으면 예약 워크플로를 비활성화합니다. 이
