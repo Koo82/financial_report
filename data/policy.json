@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "policy",
-  "updatedAt": "2026-12-05T07:58:39+09:00",
+  "updatedAt": "2026-12-07T07:17:45+09:00",
   "source": "ecos+fred+bis",
   "series": [
     "kr",
