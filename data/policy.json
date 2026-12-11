@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "policy",
-  "updatedAt": "2026-12-11T16:54:50+09:00",
+  "updatedAt": "2026-12-12T08:29:41+09:00",
   "source": "ecos+fred+bis",
   "series": [
     "kr",
@@ -280,6 +280,11 @@
     {
       "date": "2026-11-26",
       "kr": 3.25
+    },
+    {
+      "date": "2026-12-10",
+      "us_low": 4.0,
+      "us_high": 4.25
     }
   ]
 }
