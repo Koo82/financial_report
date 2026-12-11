@@ -57,6 +57,7 @@ jobs:
         run: uv run python -m unittest discover -s tests -v
 
       - name: Fetch exchange rates
+        id: rates
         continue-on-error: true
         env:
           FORCE: ${{ inputs.force }}
@@ -68,6 +69,7 @@ jobs:
           uv run financial-report fetch "${args[@]}"
 
       - name: Fetch yields, futures, dollar index, crypto, VTI, and Nikkei ETF
+        id: markets
         continue-on-error: true
         env:
           FORCE: ${{ inputs.force }}
@@ -85,6 +87,7 @@ jobs:
           uv run financial-report fetch-markets "${args[@]}"
 
       - name: Fetch central bank policy rates
+        id: policy
         continue-on-error: true
         env:
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
@@ -92,6 +95,7 @@ jobs:
         run: uv run financial-report fetch-policy --data data/policy.json
 
       - name: Fetch Core PCE
+        id: pce
         continue-on-error: true
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -176,3 +180,37 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         id: deployment_retry
         uses: actions/deploy-pages@v5
+
+      # Fetch steps use continue-on-error so one dead source never blocks
+      # committing and deploying the others. steps.<id>.outcome still records
+      # the unmasked result, so this step runs after deployment and fails the
+      # job when any fetch actually failed: the data is already published, but
+      # the red run (and GitHub's failure notification) keeps a silently stale
+      # series — like a dead API key — from going unnoticed for weeks.
+      - name: Data source health check
+        if: always()
+        env:
+          RATES_OUTCOME: ${{ steps.rates.outcome }}
+          MARKETS_OUTCOME: ${{ steps.markets.outcome }}
+          POLICY_OUTCOME: ${{ steps.policy.outcome }}
+          PCE_OUTCOME: ${{ steps.pce.outcome }}
+        run: |
+          set -u
+          failures=""
+          check() {
+            local label="$1" outcome="$2"
+            if [ "$outcome" != "success" ] && [ "$outcome" != "skipped" ]; then
+              failures="${failures}- ${label}: ${outcome}"$'\n'
+            fi
+          }
+          check "exchange rates" "$RATES_OUTCOME"
+          check "yields, futures, dollar index, crypto, VTI, Nikkei ETF" "$MARKETS_OUTCOME"
+          check "central bank policy rates" "$POLICY_OUTCOME"
+          check "Core PCE" "$PCE_OUTCOME"
+
+          if [ -n "$failures" ]; then
+            echo "::error::One or more data sources failed; the site was deployed with partial data."
+            printf '%s' "$failures"
+            exit 1
+          fi
+          echo "All data sources fetched successfully."
