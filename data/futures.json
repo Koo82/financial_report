@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "futures",
-  "updatedAt": "2026-12-10T14:33:50+09:00",
+  "updatedAt": "2026-12-11T16:30:14+09:00",
   "source": "sina",
   "series": [
     "gold",
@@ -5102,6 +5102,12 @@
       "gold": 3858.5,
       "wti": 82.33,
       "brent": 90.0
+    },
+    {
+      "date": "2026-12-10",
+      "gold": 3705.0,
+      "wti": 81.37,
+      "brent": 89.56
     }
   ]
 }
