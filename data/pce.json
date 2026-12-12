@@ -1,12 +1,15 @@
 {
   "version": 1,
   "kind": "pce",
-  "updatedAt": "2026-12-12T08:36:36+09:00",
+  "updatedAt": "2026-12-12T09:53:12+09:00",
   "source": "fred",
   "series": [
     "core_pce_index",
     "core_pce_mom",
-    "core_pce_yoy"
+    "core_pce_yoy",
+    "core_cpi_index",
+    "core_cpi_mom",
+    "core_cpi_yoy"
   ],
   "points": [
     {
@@ -19,631 +22,946 @@
       "date": "2017-01-01",
       "core_pce_index": 99.385,
       "core_pce_mom": 0.2674,
-      "core_pce_yoy": 1.8633
+      "core_pce_yoy": 1.8633,
+      "core_cpi_index": 250.467,
+      "core_cpi_mom": 0.2189,
+      "core_cpi_yoy": 2.2502
     },
     {
       "date": "2017-02-01",
       "core_pce_index": 99.561,
       "core_pce_mom": 0.1771,
-      "core_pce_yoy": 1.8673
+      "core_pce_yoy": 1.8673,
+      "core_cpi_index": 250.998,
+      "core_cpi_mom": 0.212,
+      "core_cpi_yoy": 2.2353
     },
     {
       "date": "2017-03-01",
       "core_pce_index": 99.519,
       "core_pce_mom": -0.0422,
-      "core_pce_yoy": 1.6787
+      "core_pce_yoy": 1.6787,
+      "core_cpi_index": 250.944,
+      "core_cpi_mom": -0.0215,
+      "core_cpi_yoy": 2.0458
     },
     {
       "date": "2017-04-01",
       "core_pce_index": 99.723,
       "core_pce_mom": 0.205,
-      "core_pce_yoy": 1.6368
+      "core_pce_yoy": 1.6368,
+      "core_cpi_index": 251.227,
+      "core_cpi_mom": 0.1128,
+      "core_cpi_yoy": 1.8966
     },
     {
       "date": "2017-05-01",
       "core_pce_index": 99.803,
       "core_pce_mom": 0.0802,
-      "core_pce_yoy": 1.5455
+      "core_pce_yoy": 1.5455,
+      "core_cpi_index": 251.43,
+      "core_cpi_mom": 0.0808,
+      "core_cpi_yoy": 1.7371
     },
     {
       "date": "2017-06-01",
       "core_pce_index": 99.937,
       "core_pce_mom": 0.1343,
-      "core_pce_yoy": 1.5764
+      "core_pce_yoy": 1.5764,
+      "core_cpi_index": 251.746,
+      "core_cpi_mom": 0.1257,
+      "core_cpi_yoy": 1.6991
     },
     {
       "date": "2017-07-01",
       "core_pce_index": 100.01,
       "core_pce_mom": 0.073,
-      "core_pce_yoy": 1.5031
+      "core_pce_yoy": 1.5031,
+      "core_cpi_index": 251.985,
+      "core_cpi_mom": 0.0949,
+      "core_cpi_yoy": 1.677
     },
     {
       "date": "2017-08-01",
       "core_pce_index": 100.118,
       "core_pce_mom": 0.108,
-      "core_pce_yoy": 1.4336
+      "core_pce_yoy": 1.4336,
+      "core_cpi_index": 252.535,
+      "core_cpi_mom": 0.2183,
+      "core_cpi_yoy": 1.6552
     },
     {
       "date": "2017-09-01",
       "core_pce_index": 100.24,
       "core_pce_mom": 0.1219,
-      "core_pce_yoy": 1.4226
+      "core_pce_yoy": 1.4226,
+      "core_cpi_index": 252.812,
+      "core_cpi_mom": 0.1097,
+      "core_cpi_yoy": 1.5954
     },
     {
       "date": "2017-10-01",
       "core_pce_index": 100.486,
       "core_pce_mom": 0.2454,
-      "core_pce_yoy": 1.541
+      "core_pce_yoy": 1.541,
+      "core_cpi_index": 253.526,
+      "core_cpi_mom": 0.2824,
+      "core_cpi_yoy": 1.7596
     },
     {
       "date": "2017-11-01",
       "core_pce_index": 100.535,
       "core_pce_mom": 0.0488,
-      "core_pce_yoy": 1.5454
+      "core_pce_yoy": 1.5454,
+      "core_cpi_index": 253.816,
+      "core_cpi_mom": 0.1144,
+      "core_cpi_yoy": 1.7376
     },
     {
       "date": "2017-12-01",
       "core_pce_index": 100.683,
       "core_pce_mom": 0.1472,
-      "core_pce_yoy": 1.5769
+      "core_pce_yoy": 1.5769,
+      "core_cpi_index": 254.344,
+      "core_cpi_mom": 0.208,
+      "core_cpi_yoy": 1.7702
     },
     {
       "date": "2018-01-01",
       "core_pce_index": 101.007,
       "core_pce_mom": 0.3218,
-      "core_pce_yoy": 1.632
+      "core_pce_yoy": 1.632,
+      "core_cpi_index": 255.204,
+      "core_cpi_mom": 0.3381,
+      "core_cpi_yoy": 1.8913
     },
     {
       "date": "2018-02-01",
       "core_pce_index": 101.198,
       "core_pce_mom": 0.1891,
-      "core_pce_yoy": 1.6442
+      "core_pce_yoy": 1.6442,
+      "core_cpi_index": 255.711,
+      "core_cpi_mom": 0.1987,
+      "core_cpi_yoy": 1.8777
     },
     {
       "date": "2018-03-01",
       "core_pce_index": 101.419,
       "core_pce_mom": 0.2184,
-      "core_pce_yoy": 1.9092
+      "core_pce_yoy": 1.9092,
+      "core_cpi_index": 256.271,
+      "core_cpi_mom": 0.219,
+      "core_cpi_yoy": 2.1228
     },
     {
       "date": "2018-04-01",
       "core_pce_index": 101.602,
       "core_pce_mom": 0.1804,
-      "core_pce_yoy": 1.8842
+      "core_pce_yoy": 1.8842,
+      "core_cpi_index": 256.63,
+      "core_cpi_mom": 0.1401,
+      "core_cpi_yoy": 2.1506
     },
     {
       "date": "2018-05-01",
       "core_pce_index": 101.78,
       "core_pce_mom": 0.1752,
-      "core_pce_yoy": 1.9809
+      "core_pce_yoy": 1.9809,
+      "core_cpi_index": 257.145,
+      "core_cpi_mom": 0.2007,
+      "core_cpi_yoy": 2.273
     },
     {
       "date": "2018-06-01",
       "core_pce_index": 101.872,
       "core_pce_mom": 0.0904,
-      "core_pce_yoy": 1.9362
+      "core_pce_yoy": 1.9362,
+      "core_cpi_index": 257.399,
+      "core_cpi_mom": 0.0988,
+      "core_cpi_yoy": 2.2455
     },
     {
       "date": "2018-07-01",
       "core_pce_index": 102.006,
       "core_pce_mom": 0.1315,
-      "core_pce_yoy": 1.9958
+      "core_pce_yoy": 1.9958,
+      "core_cpi_index": 257.699,
+      "core_cpi_mom": 0.1166,
+      "core_cpi_yoy": 2.2676
     },
     {
       "date": "2018-08-01",
       "core_pce_index": 102.016,
       "core_pce_mom": 0.0098,
-      "core_pce_yoy": 1.8958
+      "core_pce_yoy": 1.8958,
+      "core_cpi_index": 257.891,
+      "core_cpi_mom": 0.0745,
+      "core_cpi_yoy": 2.1209
     },
     {
       "date": "2018-09-01",
       "core_pce_index": 102.205,
       "core_pce_mom": 0.1853,
-      "core_pce_yoy": 1.9603
+      "core_pce_yoy": 1.9603,
+      "core_cpi_index": 258.368,
+      "core_cpi_mom": 0.185,
+      "core_cpi_yoy": 2.1977
     },
     {
       "date": "2018-10-01",
       "core_pce_index": 102.366,
       "core_pce_mom": 0.1575,
-      "core_pce_yoy": 1.8709
+      "core_pce_yoy": 1.8709,
+      "core_cpi_index": 258.917,
+      "core_cpi_mom": 0.2125,
+      "core_cpi_yoy": 2.1264
     },
     {
       "date": "2018-11-01",
       "core_pce_index": 102.556,
       "core_pce_mom": 0.1856,
-      "core_pce_yoy": 2.0102
+      "core_pce_yoy": 2.0102,
+      "core_cpi_index": 259.439,
+      "core_cpi_mom": 0.2016,
+      "core_cpi_yoy": 2.2154
     },
     {
       "date": "2018-12-01",
       "core_pce_index": 102.735,
       "core_pce_mom": 0.1745,
-      "core_pce_yoy": 2.0381
+      "core_pce_yoy": 2.0381,
+      "core_cpi_index": 260.063,
+      "core_cpi_mom": 0.2405,
+      "core_cpi_yoy": 2.2485
     },
     {
       "date": "2019-01-01",
       "core_pce_index": 102.87,
       "core_pce_mom": 0.1314,
-      "core_pce_yoy": 1.8444
+      "core_pce_yoy": 1.8444,
+      "core_cpi_index": 260.766,
+      "core_cpi_mom": 0.2703,
+      "core_cpi_yoy": 2.1794
     },
     {
       "date": "2019-02-01",
       "core_pce_index": 102.963,
       "core_pce_mom": 0.0904,
-      "core_pce_yoy": 1.7441
+      "core_pce_yoy": 1.7441,
+      "core_cpi_index": 261.186,
+      "core_cpi_mom": 0.1611,
+      "core_cpi_yoy": 2.1411
     },
     {
       "date": "2019-03-01",
       "core_pce_index": 103.058,
       "core_pce_mom": 0.0923,
-      "core_pce_yoy": 1.6161
+      "core_pce_yoy": 1.6161,
+      "core_cpi_index": 261.567,
+      "core_cpi_mom": 0.1459,
+      "core_cpi_yoy": 2.0666
     },
     {
       "date": "2019-04-01",
       "core_pce_index": 103.265,
       "core_pce_mom": 0.2009,
-      "core_pce_yoy": 1.6368
+      "core_pce_yoy": 1.6368,
+      "core_cpi_index": 261.997,
+      "core_cpi_mom": 0.1644,
+      "core_cpi_yoy": 2.0913
     },
     {
       "date": "2019-05-01",
       "core_pce_index": 103.371,
       "core_pce_mom": 0.1026,
-      "core_pce_yoy": 1.5632
+      "core_pce_yoy": 1.5632,
+      "core_cpi_index": 262.217,
+      "core_cpi_mom": 0.084,
+      "core_cpi_yoy": 1.9724
     },
     {
       "date": "2019-06-01",
       "core_pce_index": 103.56,
       "core_pce_mom": 0.1828,
-      "core_pce_yoy": 1.657
+      "core_pce_yoy": 1.657,
+      "core_cpi_index": 262.739,
+      "core_cpi_mom": 0.1991,
+      "core_cpi_yoy": 2.0746
     },
     {
       "date": "2019-07-01",
       "core_pce_index": 103.678,
       "core_pce_mom": 0.1139,
-      "core_pce_yoy": 1.6391
+      "core_pce_yoy": 1.6391,
+      "core_cpi_index": 263.28,
+      "core_cpi_mom": 0.2059,
+      "core_cpi_yoy": 2.1657
     },
     {
       "date": "2019-08-01",
       "core_pce_index": 103.797,
       "core_pce_mom": 0.1148,
-      "core_pce_yoy": 1.7458
+      "core_pce_yoy": 1.7458,
+      "core_cpi_index": 263.877,
+      "core_cpi_mom": 0.2268,
+      "core_cpi_yoy": 2.3211
     },
     {
       "date": "2019-09-01",
       "core_pce_index": 103.873,
       "core_pce_mom": 0.0732,
-      "core_pce_yoy": 1.632
+      "core_pce_yoy": 1.632,
+      "core_cpi_index": 264.388,
+      "core_cpi_mom": 0.1937,
+      "core_cpi_yoy": 2.33
     },
     {
       "date": "2019-10-01",
       "core_pce_index": 104.028,
       "core_pce_mom": 0.1492,
-      "core_pce_yoy": 1.6236
+      "core_pce_yoy": 1.6236,
+      "core_cpi_index": 264.97,
+      "core_cpi_mom": 0.2201,
+      "core_cpi_yoy": 2.3378
     },
     {
       "date": "2019-11-01",
       "core_pce_index": 104.092,
       "core_pce_mom": 0.0615,
-      "core_pce_yoy": 1.4977
+      "core_pce_yoy": 1.4977,
+      "core_cpi_index": 265.548,
+      "core_cpi_mom": 0.2181,
+      "core_cpi_yoy": 2.3547
     },
     {
       "date": "2019-12-01",
       "core_pce_index": 104.322,
       "core_pce_mom": 0.221,
-      "core_pce_yoy": 1.5448
+      "core_pce_yoy": 1.5448,
+      "core_cpi_index": 266.02,
+      "core_cpi_mom": 0.1777,
+      "core_cpi_yoy": 2.2906
     },
     {
       "date": "2020-01-01",
       "core_pce_index": 104.507,
       "core_pce_mom": 0.1773,
-      "core_pce_yoy": 1.5913
+      "core_pce_yoy": 1.5913,
+      "core_cpi_index": 266.716,
+      "core_cpi_mom": 0.2616,
+      "core_cpi_yoy": 2.2817
     },
     {
       "date": "2020-02-01",
       "core_pce_index": 104.711,
       "core_pce_mom": 0.1952,
-      "core_pce_yoy": 1.6977
+      "core_pce_yoy": 1.6977,
+      "core_cpi_index": 267.37,
+      "core_cpi_mom": 0.2452,
+      "core_cpi_yoy": 2.3677
     },
     {
       "date": "2020-03-01",
       "core_pce_index": 104.632,
       "core_pce_mom": -0.0754,
-      "core_pce_yoy": 1.5273
+      "core_pce_yoy": 1.5273,
+      "core_cpi_index": 267.054,
+      "core_cpi_mom": -0.1182,
+      "core_cpi_yoy": 2.0977
     },
     {
       "date": "2020-04-01",
       "core_pce_index": 104.293,
       "core_pce_mom": -0.324,
-      "core_pce_yoy": 0.9955
+      "core_pce_yoy": 0.9955,
+      "core_cpi_index": 265.746,
+      "core_cpi_mom": -0.4898,
+      "core_cpi_yoy": 1.4309
     },
     {
       "date": "2020-05-01",
       "core_pce_index": 104.402,
       "core_pce_mom": 0.1045,
-      "core_pce_yoy": 0.9974
+      "core_pce_yoy": 0.9974,
+      "core_cpi_index": 265.412,
+      "core_cpi_mom": -0.1257,
+      "core_cpi_yoy": 1.2185
     },
     {
       "date": "2020-06-01",
       "core_pce_index": 104.565,
       "core_pce_mom": 0.1561,
-      "core_pce_yoy": 0.9705
+      "core_pce_yoy": 0.9705,
+      "core_cpi_index": 265.849,
+      "core_cpi_mom": 0.1646,
+      "core_cpi_yoy": 1.1837
     },
     {
       "date": "2020-07-01",
       "core_pce_index": 104.937,
       "core_pce_mom": 0.3558,
-      "core_pce_yoy": 1.2143
+      "core_pce_yoy": 1.2143,
+      "core_cpi_index": 267.389,
+      "core_cpi_mom": 0.5793,
+      "core_cpi_yoy": 1.5607
     },
     {
       "date": "2020-08-01",
       "core_pce_index": 105.243,
       "core_pce_mom": 0.2916,
-      "core_pce_yoy": 1.3931
+      "core_pce_yoy": 1.3931,
+      "core_cpi_index": 268.422,
+      "core_cpi_mom": 0.3863,
+      "core_cpi_yoy": 1.7224
     },
     {
       "date": "2020-09-01",
       "core_pce_index": 105.41,
       "core_pce_mom": 0.1587,
-      "core_pce_yoy": 1.4797
+      "core_pce_yoy": 1.4797,
+      "core_cpi_index": 268.933,
+      "core_cpi_mom": 0.1904,
+      "core_cpi_yoy": 1.7191
     },
     {
       "date": "2020-10-01",
       "core_pce_index": 105.507,
       "core_pce_mom": 0.092,
-      "core_pce_yoy": 1.4217
+      "core_pce_yoy": 1.4217,
+      "core_cpi_index": 269.306,
+      "core_cpi_mom": 0.1387,
+      "core_cpi_yoy": 1.6364
     },
     {
       "date": "2020-11-01",
       "core_pce_index": 105.605,
       "core_pce_mom": 0.0929,
-      "core_pce_yoy": 1.4535
+      "core_pce_yoy": 1.4535,
+      "core_cpi_index": 269.981,
+      "core_cpi_mom": 0.2506,
+      "core_cpi_yoy": 1.6694
     },
     {
       "date": "2020-12-01",
       "core_pce_index": 105.896,
       "core_pce_mom": 0.2756,
-      "core_pce_yoy": 1.5088
+      "core_pce_yoy": 1.5088,
+      "core_cpi_index": 270.341,
+      "core_cpi_mom": 0.1333,
+      "core_cpi_yoy": 1.6243
     },
     {
       "date": "2021-01-01",
       "core_pce_index": 106.168,
       "core_pce_mom": 0.2569,
-      "core_pce_yoy": 1.5894
+      "core_pce_yoy": 1.5894,
+      "core_cpi_index": 270.387,
+      "core_cpi_mom": 0.017,
+      "core_cpi_yoy": 1.3764
     },
     {
       "date": "2021-02-01",
       "core_pce_index": 106.435,
       "core_pce_mom": 0.2515,
-      "core_pce_yoy": 1.6464
+      "core_pce_yoy": 1.6464,
+      "core_cpi_index": 270.793,
+      "core_cpi_mom": 0.1502,
+      "core_cpi_yoy": 1.2802
     },
     {
       "date": "2021-03-01",
       "core_pce_index": 106.865,
       "core_pce_mom": 0.404,
-      "core_pce_yoy": 2.1341
+      "core_pce_yoy": 2.1341,
+      "core_cpi_index": 271.459,
+      "core_cpi_mom": 0.2459,
+      "core_cpi_yoy": 1.6495
     },
     {
       "date": "2021-04-01",
       "core_pce_index": 107.493,
       "core_pce_mom": 0.5877,
-      "core_pce_yoy": 3.0683
+      "core_pce_yoy": 3.0683,
+      "core_cpi_index": 273.66,
+      "core_cpi_mom": 0.8108,
+      "core_cpi_yoy": 2.978
     },
     {
       "date": "2021-05-01",
       "core_pce_index": 107.989,
       "core_pce_mom": 0.4614,
-      "core_pce_yoy": 3.4358
+      "core_pce_yoy": 3.4358,
+      "core_cpi_index": 275.465,
+      "core_cpi_mom": 0.6596,
+      "core_cpi_yoy": 3.7877
     },
     {
       "date": "2021-06-01",
       "core_pce_index": 108.522,
       "core_pce_mom": 0.4936,
-      "core_pce_yoy": 3.7842
+      "core_pce_yoy": 3.7842,
+      "core_cpi_index": 277.651,
+      "core_cpi_mom": 0.7936,
+      "core_cpi_yoy": 4.4394
     },
     {
       "date": "2021-07-01",
       "core_pce_index": 108.971,
       "core_pce_mom": 0.4137,
-      "core_pce_yoy": 3.8442
+      "core_pce_yoy": 3.8442,
+      "core_cpi_index": 278.648,
+      "core_cpi_mom": 0.3591,
+      "core_cpi_yoy": 4.2107
     },
     {
       "date": "2021-08-01",
       "core_pce_index": 109.34,
       "core_pce_mom": 0.3386,
-      "core_pce_yoy": 3.8929
+      "core_pce_yoy": 3.8929,
+      "core_cpi_index": 278.997,
+      "core_cpi_mom": 0.1252,
+      "core_cpi_yoy": 3.9397
     },
     {
       "date": "2021-09-01",
       "core_pce_index": 109.548,
       "core_pce_mom": 0.1902,
-      "core_pce_yoy": 3.9256
+      "core_pce_yoy": 3.9256,
+      "core_cpi_index": 279.698,
+      "core_cpi_mom": 0.2513,
+      "core_cpi_yoy": 4.0029
     },
     {
       "date": "2021-10-01",
       "core_pce_index": 110.119,
       "core_pce_mom": 0.5212,
-      "core_pce_yoy": 4.3713
+      "core_pce_yoy": 4.3713,
+      "core_cpi_index": 281.668,
+      "core_cpi_mom": 0.7043,
+      "core_cpi_yoy": 4.5903
     },
     {
       "date": "2021-11-01",
       "core_pce_index": 110.671,
       "core_pce_mom": 0.5013,
-      "core_pce_yoy": 4.7971
+      "core_pce_yoy": 4.7971,
+      "core_cpi_index": 283.406,
+      "core_cpi_mom": 0.617,
+      "core_cpi_yoy": 4.9726
     },
     {
       "date": "2021-12-01",
       "core_pce_index": 111.28,
       "core_pce_mom": 0.5503,
-      "core_pce_yoy": 5.0842
+      "core_pce_yoy": 5.0842,
+      "core_cpi_index": 285.18,
+      "core_cpi_mom": 0.626,
+      "core_cpi_yoy": 5.489
     },
     {
       "date": "2022-01-01",
       "core_pce_index": 111.822,
       "core_pce_mom": 0.4871,
-      "core_pce_yoy": 5.3255
+      "core_pce_yoy": 5.3255,
+      "core_cpi_index": 286.757,
+      "core_cpi_mom": 0.553,
+      "core_cpi_yoy": 6.0543
     },
     {
       "date": "2022-02-01",
       "core_pce_index": 112.362,
       "core_pce_mom": 0.4829,
-      "core_pce_yoy": 5.5687
+      "core_pce_yoy": 5.5687,
+      "core_cpi_index": 288.273,
+      "core_cpi_mom": 0.5287,
+      "core_cpi_yoy": 6.4551
     },
     {
       "date": "2022-03-01",
       "core_pce_index": 112.807,
       "core_pce_mom": 0.396,
-      "core_pce_yoy": 5.5603
+      "core_pce_yoy": 5.5603,
+      "core_cpi_index": 289.056,
+      "core_cpi_mom": 0.2716,
+      "core_cpi_yoy": 6.4824
     },
     {
       "date": "2022-04-01",
       "core_pce_index": 113.178,
       "core_pce_mom": 0.3289,
-      "core_pce_yoy": 5.2887
+      "core_pce_yoy": 5.2887,
+      "core_cpi_index": 290.514,
+      "core_cpi_mom": 0.5044,
+      "core_cpi_yoy": 6.1587
     },
     {
       "date": "2022-05-01",
       "core_pce_index": 113.571,
       "core_pce_mom": 0.3472,
-      "core_pce_yoy": 5.169
+      "core_pce_yoy": 5.169,
+      "core_cpi_index": 292.063,
+      "core_cpi_mom": 0.5332,
+      "core_cpi_yoy": 6.0254
     },
     {
       "date": "2022-06-01",
       "core_pce_index": 114.273,
       "core_pce_mom": 0.6181,
-      "core_pce_yoy": 5.2994
+      "core_pce_yoy": 5.2994,
+      "core_cpi_index": 294.05,
+      "core_cpi_mom": 0.6803,
+      "core_cpi_yoy": 5.9063
     },
     {
       "date": "2022-07-01",
       "core_pce_index": 114.658,
       "core_pce_mom": 0.3369,
-      "core_pce_yoy": 5.2188
+      "core_pce_yoy": 5.2188,
+      "core_cpi_index": 295.088,
+      "core_cpi_mom": 0.353,
+      "core_cpi_yoy": 5.8999
     },
     {
       "date": "2022-08-01",
       "core_pce_index": 115.248,
       "core_pce_mom": 0.5146,
-      "core_pce_yoy": 5.4033
+      "core_pce_yoy": 5.4033,
+      "core_cpi_index": 296.535,
+      "core_cpi_mom": 0.4904,
+      "core_cpi_yoy": 6.2861
     },
     {
       "date": "2022-09-01",
       "core_pce_index": 115.727,
       "core_pce_mom": 0.4156,
-      "core_pce_yoy": 5.6404
+      "core_pce_yoy": 5.6404,
+      "core_cpi_index": 298.226,
+      "core_cpi_mom": 0.5703,
+      "core_cpi_yoy": 6.6243
     },
     {
       "date": "2022-10-01",
       "core_pce_index": 116.186,
       "core_pce_mom": 0.3966,
-      "core_pce_yoy": 5.5095
+      "core_pce_yoy": 5.5095,
+      "core_cpi_index": 299.399,
+      "core_cpi_mom": 0.3933,
+      "core_cpi_yoy": 6.295
     },
     {
       "date": "2022-11-01",
       "core_pce_index": 116.52,
       "core_pce_mom": 0.2875,
-      "core_pce_yoy": 5.285
+      "core_pce_yoy": 5.285,
+      "core_cpi_index": 300.325,
+      "core_cpi_mom": 0.3093,
+      "core_cpi_yoy": 5.9699
     },
     {
       "date": "2022-12-01",
       "core_pce_index": 116.923,
       "core_pce_mom": 0.3459,
-      "core_pce_yoy": 5.071
+      "core_pce_yoy": 5.071,
+      "core_cpi_index": 301.394,
+      "core_cpi_mom": 0.3559,
+      "core_cpi_yoy": 5.6855
     },
     {
       "date": "2023-01-01",
       "core_pce_index": 117.415,
       "core_pce_mom": 0.4208,
-      "core_pce_yoy": 5.0017
+      "core_pce_yoy": 5.0017,
+      "core_cpi_index": 302.642,
+      "core_cpi_mom": 0.4141,
+      "core_cpi_yoy": 5.5395
     },
     {
       "date": "2023-02-01",
       "core_pce_index": 117.825,
       "core_pce_mom": 0.3492,
-      "core_pce_yoy": 4.862
+      "core_pce_yoy": 4.862,
+      "core_cpi_index": 304.123,
+      "core_cpi_mom": 0.4894,
+      "core_cpi_yoy": 5.4983
     },
     {
       "date": "2023-03-01",
       "core_pce_index": 118.295,
       "core_pce_mom": 0.3989,
-      "core_pce_yoy": 4.8649
+      "core_pce_yoy": 4.8649,
+      "core_cpi_index": 305.147,
+      "core_cpi_mom": 0.3367,
+      "core_cpi_yoy": 5.5667
     },
     {
       "date": "2023-04-01",
       "core_pce_index": 118.671,
       "core_pce_mom": 0.3178,
-      "core_pce_yoy": 4.8534
+      "core_pce_yoy": 4.8534,
+      "core_cpi_index": 306.534,
+      "core_cpi_mom": 0.4545,
+      "core_cpi_yoy": 5.5144
     },
     {
       "date": "2023-05-01",
       "core_pce_index": 119.061,
       "core_pce_mom": 0.3286,
-      "core_pce_yoy": 4.834
+      "core_pce_yoy": 4.834,
+      "core_cpi_index": 307.652,
+      "core_cpi_mom": 0.3647,
+      "core_cpi_yoy": 5.3375
     },
     {
       "date": "2023-06-01",
       "core_pce_index": 119.35,
       "core_pce_mom": 0.2427,
-      "core_pce_yoy": 4.4429
+      "core_pce_yoy": 4.4429,
+      "core_cpi_index": 308.322,
+      "core_cpi_mom": 0.2178,
+      "core_cpi_yoy": 4.8536
     },
     {
       "date": "2023-07-01",
       "core_pce_index": 119.515,
       "core_pce_mom": 0.1382,
-      "core_pce_yoy": 4.2361
+      "core_pce_yoy": 4.2361,
+      "core_cpi_index": 308.96,
+      "core_cpi_mom": 0.2069,
+      "core_cpi_yoy": 4.701
     },
     {
       "date": "2023-08-01",
       "core_pce_index": 119.662,
       "core_pce_mom": 0.123,
-      "core_pce_yoy": 3.83
+      "core_pce_yoy": 3.83,
+      "core_cpi_index": 309.58,
+      "core_cpi_mom": 0.2007,
+      "core_cpi_yoy": 4.3991
     },
     {
       "date": "2023-09-01",
       "core_pce_index": 120.053,
       "core_pce_mom": 0.3268,
-      "core_pce_yoy": 3.7381
+      "core_pce_yoy": 3.7381,
+      "core_cpi_index": 310.539,
+      "core_cpi_mom": 0.3098,
+      "core_cpi_yoy": 4.1287
     },
     {
       "date": "2023-10-01",
       "core_pce_index": 120.321,
       "core_pce_mom": 0.2232,
-      "core_pce_yoy": 3.5589
+      "core_pce_yoy": 3.5589,
+      "core_cpi_index": 311.457,
+      "core_cpi_mom": 0.2956,
+      "core_cpi_yoy": 4.0274
     },
     {
       "date": "2023-11-01",
       "core_pce_index": 120.525,
       "core_pce_mom": 0.1695,
-      "core_pce_yoy": 3.4372
+      "core_pce_yoy": 3.4372,
+      "core_cpi_index": 312.392,
+      "core_cpi_mom": 0.3002,
+      "core_cpi_yoy": 4.018
     },
     {
       "date": "2023-12-01",
       "core_pce_index": 120.694,
       "core_pce_mom": 0.1402,
-      "core_pce_yoy": 3.2252
+      "core_pce_yoy": 3.2252,
+      "core_cpi_index": 313.195,
+      "core_cpi_mom": 0.257,
+      "core_cpi_yoy": 3.9155
     },
     {
       "date": "2024-01-01",
       "core_pce_index": 121.201,
       "core_pce_mom": 0.4201,
-      "core_pce_yoy": 3.2245
+      "core_pce_yoy": 3.2245,
+      "core_cpi_index": 314.319,
+      "core_cpi_mom": 0.3589,
+      "core_cpi_yoy": 3.8584
     },
     {
       "date": "2024-02-01",
       "core_pce_index": 121.57,
       "core_pce_mom": 0.3045,
-      "core_pce_yoy": 3.1784
+      "core_pce_yoy": 3.1784,
+      "core_cpi_index": 315.564,
+      "core_cpi_mom": 0.3961,
+      "core_cpi_yoy": 3.762
     },
     {
       "date": "2024-03-01",
       "core_pce_index": 122.016,
       "core_pce_mom": 0.3669,
-      "core_pce_yoy": 3.1455
+      "core_pce_yoy": 3.1455,
+      "core_cpi_index": 316.792,
+      "core_cpi_mom": 0.3891,
+      "core_cpi_yoy": 3.8162
     },
     {
       "date": "2024-04-01",
       "core_pce_index": 122.252,
       "core_pce_mom": 0.1934,
-      "core_pce_yoy": 3.0176
+      "core_pce_yoy": 3.0176,
+      "core_cpi_index": 317.649,
+      "core_cpi_mom": 0.2705,
+      "core_cpi_yoy": 3.626
     },
     {
       "date": "2024-05-01",
       "core_pce_index": 122.406,
       "core_pce_mom": 0.126,
-      "core_pce_yoy": 2.8095
+      "core_pce_yoy": 2.8095,
+      "core_cpi_index": 318.095,
+      "core_cpi_mom": 0.1404,
+      "core_cpi_yoy": 3.3944
     },
     {
       "date": "2024-06-01",
       "core_pce_index": 122.667,
       "core_pce_mom": 0.2132,
-      "core_pce_yoy": 2.7792
+      "core_pce_yoy": 2.7792,
+      "core_cpi_index": 318.39,
+      "core_cpi_mom": 0.0927,
+      "core_cpi_yoy": 3.2654
     },
     {
       "date": "2024-07-01",
       "core_pce_index": 122.872,
       "core_pce_mom": 0.1671,
-      "core_pce_yoy": 2.8089
+      "core_pce_yoy": 2.8089,
+      "core_cpi_index": 318.94,
+      "core_cpi_mom": 0.1727,
+      "core_cpi_yoy": 3.2302
     },
     {
       "date": "2024-08-01",
       "core_pce_index": 123.135,
       "core_pce_mom": 0.214,
-      "core_pce_yoy": 2.9023
+      "core_pce_yoy": 2.9023,
+      "core_cpi_index": 319.75,
+      "core_cpi_mom": 0.254,
+      "core_cpi_yoy": 3.2851
     },
     {
       "date": "2024-09-01",
       "core_pce_index": 123.462,
       "core_pce_mom": 0.2656,
-      "core_pce_yoy": 2.8396
+      "core_pce_yoy": 2.8396,
+      "core_cpi_index": 320.732,
+      "core_cpi_mom": 0.3071,
+      "core_cpi_yoy": 3.2824
     },
     {
       "date": "2024-10-01",
       "core_pce_index": 123.816,
       "core_pce_mom": 0.2867,
-      "core_pce_yoy": 2.9047
+      "core_pce_yoy": 2.9047,
+      "core_cpi_index": 321.731,
+      "core_cpi_mom": 0.3115,
+      "core_cpi_yoy": 3.2987
     },
     {
       "date": "2024-11-01",
       "core_pce_index": 123.989,
       "core_pce_mom": 0.1397,
-      "core_pce_yoy": 2.8741
+      "core_pce_yoy": 2.8741,
+      "core_cpi_index": 322.657,
+      "core_cpi_mom": 0.2878,
+      "core_cpi_yoy": 3.2859
     },
     {
       "date": "2024-12-01",
       "core_pce_index": 124.198,
       "core_pce_mom": 0.1686,
-      "core_pce_yoy": 2.9032
+      "core_pce_yoy": 2.9032,
+      "core_cpi_index": 323.259,
+      "core_cpi_mom": 0.1866,
+      "core_cpi_yoy": 3.2133
     },
     {
       "date": "2025-01-01",
       "core_pce_index": 124.609,
       "core_pce_mom": 0.3309,
-      "core_pce_yoy": 2.8119
+      "core_pce_yoy": 2.8119,
+      "core_cpi_index": 324.638,
+      "core_cpi_mom": 0.4266,
+      "core_cpi_yoy": 3.283
     },
     {
       "date": "2025-02-01",
       "core_pce_index": 125.002,
       "core_pce_mom": 0.3154,
-      "core_pce_yoy": 2.8231
+      "core_pce_yoy": 2.8231,
+      "core_cpi_index": 325.465,
+      "core_cpi_mom": 0.2547,
+      "core_cpi_yoy": 3.1376
     },
     {
       "date": "2025-03-01",
       "core_pce_index": 125.144,
       "core_pce_mom": 0.1136,
-      "core_pce_yoy": 2.5636
+      "core_pce_yoy": 2.5636,
+      "core_cpi_index": 325.69,
+      "core_cpi_mom": 0.0691,
+      "core_cpi_yoy": 2.8088
     },
     {
       "date": "2025-04-01",
       "core_pce_index": 125.524,
       "core_pce_mom": 0.3037,
-      "core_pce_yoy": 2.6764
+      "core_pce_yoy": 2.6764,
+      "core_cpi_index": 326.467,
+      "core_cpi_mom": 0.2386,
+      "core_cpi_yoy": 2.776
     },
     {
       "date": "2025-05-01",
       "core_pce_index": 125.818,
       "core_pce_mom": 0.2342,
-      "core_pce_yoy": 2.7874
+      "core_pce_yoy": 2.7874,
+      "core_cpi_index": 326.893,
+      "core_cpi_mom": 0.1305,
+      "core_cpi_yoy": 2.7658
     },
     {
       "date": "2025-06-01",
       "core_pce_index": 126.133,
       "core_pce_mom": 0.2504,
-      "core_pce_yoy": 2.8255
+      "core_pce_yoy": 2.8255,
+      "core_cpi_index": 327.658,
+      "core_cpi_mom": 0.234,
+      "core_cpi_yoy": 2.9109
     },
     {
       "date": "2025-07-01",
       "core_pce_index": 126.363,
       "core_pce_mom": 0.1823,
-      "core_pce_yoy": 2.8412
+      "core_pce_yoy": 2.8412,
+      "core_cpi_index": 328.682,
+      "core_cpi_mom": 0.3125,
+      "core_cpi_yoy": 3.0545
     },
     {
       "date": "2025-08-01",
       "core_pce_index": 126.646,
       "core_pce_mom": 0.224,
-      "core_pce_yoy": 2.8513
+      "core_pce_yoy": 2.8513,
+      "core_cpi_index": 329.7,
+      "core_cpi_mom": 0.3097,
+      "core_cpi_yoy": 3.1118
     },
     {
       "date": "2025-09-01",
       "core_pce_index": 126.94,
       "core_pce_mom": 0.2321,
-      "core_pce_yoy": 2.8171
+      "core_pce_yoy": 2.8171,
+      "core_cpi_index": 330.418,
+      "core_cpi_mom": 0.2178,
+      "core_cpi_yoy": 3.02
     },
     {
       "date": "2025-10-01",
@@ -661,67 +979,103 @@
       "date": "2025-12-01",
       "core_pce_index": 127.765,
       "core_pce_mom": 0.3156,
-      "core_pce_yoy": 2.872
+      "core_pce_yoy": 2.872,
+      "core_cpi_index": 331.814,
+      "core_cpi_mom": 0.2329,
+      "core_cpi_yoy": 2.6465
     },
     {
       "date": "2026-01-01",
       "core_pce_index": 128.27,
       "core_pce_mom": 0.3953,
-      "core_pce_yoy": 2.938
+      "core_pce_yoy": 2.938,
+      "core_cpi_index": 332.793,
+      "core_cpi_mom": 0.295,
+      "core_cpi_yoy": 2.512
     },
     {
       "date": "2026-02-01",
       "core_pce_index": 128.701,
       "core_pce_mom": 0.336,
-      "core_pce_yoy": 2.9592
+      "core_pce_yoy": 2.9592,
+      "core_cpi_index": 333.512,
+      "core_cpi_mom": 0.2161,
+      "core_cpi_yoy": 2.4725
     },
     {
       "date": "2026-03-01",
       "core_pce_index": 129.03,
       "core_pce_mom": 0.2556,
-      "core_pce_yoy": 3.1052
+      "core_pce_yoy": 3.1052,
+      "core_cpi_index": 334.165,
+      "core_cpi_mom": 0.1958,
+      "core_cpi_yoy": 2.6022
     },
     {
       "date": "2026-04-01",
       "core_pce_index": 129.395,
       "core_pce_mom": 0.2829,
-      "core_pce_yoy": 3.0839
+      "core_pce_yoy": 3.0839,
+      "core_cpi_index": 335.423,
+      "core_cpi_mom": 0.3765,
+      "core_cpi_yoy": 2.7433
     },
     {
       "date": "2026-05-01",
       "core_pce_index": 129.796,
       "core_pce_mom": 0.3099,
-      "core_pce_yoy": 3.1617
+      "core_pce_yoy": 3.1617,
+      "core_cpi_index": 336.121,
+      "core_cpi_mom": 0.2081,
+      "core_cpi_yoy": 2.8229
     },
     {
       "date": "2026-06-01",
       "core_pce_index": 129.969,
       "core_pce_mom": 0.1333,
-      "core_pce_yoy": 3.0412
+      "core_pce_yoy": 3.0412,
+      "core_cpi_index": 336.065,
+      "core_cpi_mom": -0.0167,
+      "core_cpi_yoy": 2.5658
     },
     {
       "date": "2026-07-01",
       "core_pce_index": 130.148,
       "core_pce_mom": 0.1377,
-      "core_pce_yoy": 2.9953
+      "core_pce_yoy": 2.9953,
+      "core_cpi_index": 336.789,
+      "core_cpi_mom": 0.2154,
+      "core_cpi_yoy": 2.4665
     },
     {
       "date": "2026-08-01",
       "core_pce_index": 130.505,
       "core_pce_mom": 0.2743,
-      "core_pce_yoy": 3.0471
+      "core_pce_yoy": 3.0471,
+      "core_cpi_index": 337.765,
+      "core_cpi_mom": 0.2898,
+      "core_cpi_yoy": 2.4462
     },
     {
       "date": "2026-09-01",
       "core_pce_index": 130.929,
       "core_pce_mom": 0.3249,
-      "core_pce_yoy": 3.1424
+      "core_pce_yoy": 3.1424,
+      "core_cpi_index": 338.896,
+      "core_cpi_mom": 0.3348,
+      "core_cpi_yoy": 2.5658
     },
     {
       "date": "2026-10-01",
       "core_pce_index": 131.312,
       "core_pce_mom": 0.2925,
       "core_pce_yoy": 3.2611
+    },
+    {
+      "date": "2026-11-01",
+      "core_cpi_index": 340.732,
+      "core_cpi_mom": 0.2448,
+      "core_cpi_yoy": 2.9268
     }
   ]
 }

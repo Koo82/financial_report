@@ -160,6 +160,16 @@ const PCE_SERIES = [
   },
 ];
 
+const CPI_SERIES = [
+  {
+    key: "core_cpi_yoy",
+    label: "근원 CPI",
+    card: "cpi-yoy",
+    cssVar: "--cpi",
+    format: "percent",
+  },
+];
+
 const CHARTS = [
   {
     id: "usd",
@@ -207,11 +217,10 @@ const CHARTS = [
   {
     id: "pce",
     group: "pce",
-    series: [PCE_SERIES[0]],
+    series: [PCE_SERIES[0], CPI_SERIES[0]],
     area: true,
-    legend: "legend-pce",
     range: "pce",
-    target: 2,
+    baseline: { value: 2, label: "2%" },
   },
   {
     id: "gold",
@@ -255,6 +264,7 @@ const CHARTS = [
     series: [STOCK_SERIES[0]],
     area: true,
     legend: "legend-vti",
+    baseline: { value: 361.28, label: "$361.28" },
   },
   {
     id: "etf1489",
@@ -262,6 +272,7 @@ const CHARTS = [
     series: [ETF1489_SERIES[0]],
     area: true,
     legend: "legend-etf1489",
+    baseline: { value: 3506.14, label: "3,506.14엔" },
   },
 ];
 
@@ -287,7 +298,7 @@ const SOURCE_LABELS = {
   sina: "Sina Finance",
   eastmoney: "Eastmoney",
   "ecos+fred+bis": "한국은행 ECOS · BIS · FRED",
-  fred: "FRED · BEA",
+  fred: "FRED · BEA · BLS",
   "upbit+binance-us": "업비트 · Binance US",
   nasdaq: "Nasdaq",
   kis: "KIS OpenAPI",
@@ -504,7 +515,10 @@ function parsePolicy(payload) {
 }
 
 function parsePce(payload) {
-  const keys = PCE_SERIES.map((series) => series.key);
+  const allSeries = [...PCE_SERIES, ...CPI_SERIES];
+  const pceKeys = PCE_SERIES.map((item) => item.key);
+  const cpiKeys = CPI_SERIES.map((item) => item.key);
+  const keys = allSeries.map((item) => item.key);
   const numeric = (value) =>
     value === null || value === undefined || value === ""
       ? Number.NaN
@@ -519,7 +533,8 @@ function parsePce(payload) {
     .filter(
       (point) =>
         /^\d{4}-\d{2}-\d{2}$/.test(point.date) &&
-        keys.every((key) => Number.isFinite(point[key])),
+        (pceKeys.every((key) => Number.isFinite(point[key])) ||
+          cpiKeys.every((key) => Number.isFinite(point[key]))),
     )
     .sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -629,7 +644,7 @@ async function load() {
     {
       name: "pce",
       file: "pce.json",
-      keys: PCE_SERIES.map((series) => series.key),
+      keys: [...PCE_SERIES, ...CPI_SERIES].map((series) => series.key),
       parse: parsePce,
     },
     {
@@ -776,7 +791,7 @@ function renderAll() {
     : "한국은행 ECOS · BIS · FRED";
   const pceLabel = state.groups.pce.points.length
     ? sourceLabel(state.groups.pce)
-    : "FRED · BEA";
+    : "FRED · BEA · BLS";
   const cryptoLabel = state.groups.crypto.points.length
     ? sourceLabel(state.groups.crypto)
     : "업비트 · Binance US";
@@ -1137,10 +1152,11 @@ function pceAsOf(group) {
 
 function renderPce() {
   const group = state.groups.pce;
-  const { latest, previous } = latestPair(group);
 
-  for (const series of PCE_SERIES) {
-    if (!latest || !Number.isFinite(latest[series.key])) {
+  for (const series of [...PCE_SERIES, ...CPI_SERIES]) {
+    const { latest, previous } = latestPairFor(group, series.key);
+
+    if (!latest) {
       setCardEmpty(series.card);
       continue;
     }
@@ -1345,9 +1361,9 @@ function renderChart(chart, points) {
     }
   }
 
-  if (Number.isFinite(chart.target)) {
-    rawMin = Math.min(rawMin, chart.target);
-    rawMax = Math.max(rawMax, chart.target);
+  if (chart.baseline && Number.isFinite(chart.baseline.value)) {
+    rawMin = Math.min(rawMin, chart.baseline.value);
+    rawMax = Math.max(rawMax, chart.baseline.value);
   }
 
   if (chart.zero) {
@@ -1425,18 +1441,19 @@ function renderChart(chart, points) {
     markup += `<path d="${areaPath}" fill="url(#fill-${chart.id})" />`;
   }
 
-  if (Number.isFinite(chart.target)) {
-    const targetY = yAt(chart.target);
-    markup += `<line x1="${PAD.left}" y1="${targetY.toFixed(
+  const reference = chart.baseline;
+  if (reference && Number.isFinite(reference.value)) {
+    const referenceY = yAt(reference.value);
+    markup += `<line x1="${PAD.left}" y1="${referenceY.toFixed(
       1,
-    )}" x2="${W - PAD.right}" y2="${targetY.toFixed(
+    )}" x2="${W - PAD.right}" y2="${referenceY.toFixed(
       1,
     )}" stroke="${faintColor}" stroke-width="1" stroke-dasharray="4 4" opacity="0.85" />`;
-    markup += `<text x="${W - PAD.right}" y="${(targetY - 4).toFixed(
+    markup += `<text x="${W - PAD.right}" y="${(referenceY - 4).toFixed(
       1,
     )}" text-anchor="end" fill="${faintColor}" font-size="10">${
-      chart.target
-    }%</text>`;
+      reference.label
+    }</text>`;
   }
 
   if (chart.zero) {

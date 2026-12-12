@@ -32,6 +32,7 @@
   --wti: #0f766e;
   --brent: #be185d;
   --pce: #db2777;
+  --cpi: #0891b2;
   --dxy: #475569;
   --btc-krw: #f7931a;
   --btc-usd: #3b82f6;
@@ -80,6 +81,7 @@
     --wti: #34d399;
     --brent: #f472b6;
     --pce: #fb7185;
+    --cpi: #22d3ee;
     --dxy: #cbd5e1;
     --btc-krw: #fbbf24;
     --btc-usd: #60a5fa;
@@ -373,6 +375,10 @@ h1 {
   --accent: var(--pce);
 }
 
+.card--cpi-yoy {
+  --accent: var(--cpi);
+}
+
 .card--dxy {
   --accent: var(--dxy);
 }
@@ -663,6 +669,10 @@ h1 {
 
 .dot--pce {
   background: var(--pce);
+}
+
+.dot--cpi {
+  background: var(--cpi);
 }
 
 .dot--dxy {

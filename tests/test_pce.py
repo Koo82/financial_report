@@ -46,6 +46,9 @@ def pce_points() -> list[timeseries.SeriesPoint]:
                 "core_pce_index": 130.902,
                 "core_pce_mom": 0.32,
                 "core_pce_yoy": 2.8,
+                "core_cpi_index": 308.2,
+                "core_cpi_mom": 0.3,
+                "core_cpi_yoy": 2.6,
             },
         )
     ]
@@ -116,10 +119,28 @@ class InflationTests(unittest.TestCase):
 
         self.assertEqual([point.date for point in points], ["2026-02-01"])
 
+    def test_cpi_prefix_renames_series_keys(self) -> None:
+        points = pce.inflation_points(
+            pce.parse_observations(payload()),
+            prefix="core_cpi",
+        )
+
+        self.assertEqual(
+            [point.date for point in points],
+            ["2026-01-01", "2026-02-01"],
+        )
+        self.assertIn("core_cpi_index", points[0].values)
+        self.assertIn("core_cpi_mom", points[0].values)
+        self.assertIn("core_cpi_yoy", points[0].values)
+        self.assertNotIn("core_pce_yoy", points[0].values)
+        self.assertAlmostEqual(points[0].values["core_cpi_yoy"], 3.0, places=4)
+
 
 class FetchTests(unittest.TestCase):
-    def test_fetches_pcepilfe_with_the_api_key(self) -> None:
-        with patch.object(pce, "get_json", return_value=payload()) as fake:
+    def test_fetches_pce_and_cpi_with_the_api_key(self) -> None:
+        with patch.object(
+            pce, "get_json", side_effect=[payload(), payload()]
+        ) as fake:
             points = pce.fetch_points(
                 days=3650,
                 today=TODAY,
@@ -127,19 +148,65 @@ class FetchTests(unittest.TestCase):
                 sleep=lambda _: None,
             )
 
-        url = fake.call_args.args[0]
+        urls = [call.args[0] for call in fake.call_args_list]
         expected_start = TODAY - timedelta(
             days=3650 + pce.LOOKBACK_DAYS
         )
-        self.assertIn("series_id=PCEPILFE", url)
-        self.assertIn("api_key=secret", url)
-        self.assertIn("frequency=m", url)
+        self.assertEqual(len(urls), 2)
+        self.assertIn("series_id=PCEPILFE", urls[0])
+        self.assertIn("series_id=CPILFESL", urls[1])
+        self.assertIn("api_key=secret", urls[0])
+        self.assertIn("frequency=m", urls[0])
         self.assertIn(
-            f"observation_start={expected_start.isoformat()}", url
+            f"observation_start={expected_start.isoformat()}", urls[0]
         )
-        self.assertIn("observation_end=2026-11-19", url)
+        self.assertIn("observation_end=2026-11-19", urls[0])
         self.assertEqual(len(points), 2)
         self.assertEqual(points[-1].date, "2026-02-01")
+        self.assertIn("core_pce_yoy", points[-1].values)
+        self.assertIn("core_cpi_yoy", points[-1].values)
+
+    def test_cpi_failure_keeps_pce_points(self) -> None:
+        def partial(url: str, **_: object) -> dict:
+            if "CPILFESL" in url:
+                raise FetchError("FRED is down")
+            return payload()
+
+        with (
+            patch.object(pce, "get_json", side_effect=partial),
+            patch("sys.stderr"),
+        ):
+            points = pce.fetch_points(
+                days=3650,
+                today=TODAY,
+                api_key="secret",
+                sleep=lambda _: None,
+            )
+
+        self.assertEqual(len(points), 2)
+        for point in points:
+            self.assertIn("core_pce_yoy", point.values)
+            self.assertNotIn("core_cpi_yoy", point.values)
+
+    def test_both_series_failing_is_reported(self) -> None:
+        def broken(url: str, **_: object) -> dict:
+            raise FetchError("FRED is down")
+
+        with (
+            patch.object(pce, "get_json", side_effect=broken),
+            patch("sys.stderr"),
+            self.assertRaises(pce.PceError) as caught,
+        ):
+            pce.fetch_points(
+                days=3650,
+                today=TODAY,
+                api_key="secret",
+                sleep=lambda _: None,
+            )
+
+        self.assertIn(
+            "all FRED inflation series failed", str(caught.exception)
+        )
 
     def test_missing_key_is_rejected(self) -> None:
         with (
@@ -206,6 +273,7 @@ class RunFetchPceTests(unittest.TestCase):
         self.assertEqual(payload["source"], "fred")
         self.assertEqual(payload["series"], list(pce.SERIES))
         self.assertEqual(payload["points"][0]["core_pce_yoy"], 2.8)
+        self.assertEqual(payload["points"][0]["core_cpi_yoy"], 2.6)
 
     def test_failure_keeps_existing_file(self) -> None:
         original = timeseries.merge(

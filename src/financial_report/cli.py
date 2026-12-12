@@ -212,8 +212,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Fetch daily exchange rates, the dollar index, US Treasury "
             "yields, commodity futures, Bitcoin, VTI, the Nikkei 225 High "
-            "Dividend 50 ETF (TSE 1489), central-bank policy rates, and "
-            "Core PCE inflation."
+            "Dividend 50 ETF (TSE 1489), central-bank policy rates, Core "
+            "PCE, and Core CPI inflation."
         ),
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -355,7 +355,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pce_parser = subparsers.add_parser(
         "fetch-pce",
-        help="fetch monthly Core PCE inflation",
+        help="fetch monthly Core PCE and Core CPI inflation",
     )
     pce_parser.add_argument(
         "--data",

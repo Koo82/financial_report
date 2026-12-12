@@ -1,4 +1,4 @@
-"""Fetch monthly Core PCE inflation from FRED."""
+"""Fetch monthly Core PCE and Core CPI inflation from FRED."""
 
 from __future__ import annotations
 
@@ -18,7 +18,15 @@ from .timeseries import SeriesPoint
 
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 SERIES_ID = "PCEPILFE"
-SERIES = ("core_pce_index", "core_pce_mom", "core_pce_yoy")
+CPI_SERIES_ID = "CPILFESL"
+SERIES = (
+    "core_pce_index",
+    "core_pce_mom",
+    "core_pce_yoy",
+    "core_cpi_index",
+    "core_cpi_mom",
+    "core_cpi_yoy",
+)
 SOURCE = "fred"
 DEFAULT_DAYS = 3650
 RETAIN_DAYS = 3650
@@ -28,7 +36,7 @@ LOOKBACK_DAYS = 400
 
 
 class PceError(RuntimeError):
-    """Raised when the FRED Core PCE feed cannot be read or parsed."""
+    """Raised when the FRED Core PCE/CPI feeds cannot be read or parsed."""
 
 
 def _number(value: object) -> float | None:
@@ -96,8 +104,13 @@ def inflation_points(
     values: Mapping[date, float],
     *,
     start: date | None = None,
+    prefix: str = "core_pce",
 ) -> list[SeriesPoint]:
-    """Calculate MoM and YoY inflation from monthly index levels."""
+    """Calculate MoM and YoY inflation from monthly index levels.
+
+    Values are stored under ``{prefix}_index``, ``{prefix}_mom`` and
+    ``{prefix}_yoy`` so the same maths serves both PCE and CPI series.
+    """
 
     points: list[SeriesPoint] = []
     for day in sorted(values):
@@ -115,9 +128,9 @@ def inflation_points(
             SeriesPoint(
                 day.isoformat(),
                 {
-                    "core_pce_index": index,
-                    "core_pce_mom": (index / previous - 1) * 100,
-                    "core_pce_yoy": (index / year_ago - 1) * 100,
+                    f"{prefix}_index": index,
+                    f"{prefix}_mom": (index / previous - 1) * 100,
+                    f"{prefix}_yoy": (index / year_ago - 1) * 100,
                 },
             )
         )
@@ -128,12 +141,13 @@ def fetch_observations(
     start: date,
     current: date,
     *,
+    series_id: str = SERIES_ID,
     api_key: str | None = None,
     timeout: float = 25.0,
     attempts: int = 3,
     sleep: Callable[[float], None] | None = None,
 ) -> dict[date, float]:
-    """Fetch the Core PCE index observations between two dates."""
+    """Fetch index observations for ``series_id`` between two dates."""
 
     key = (
         api_key if api_key is not None else os.environ.get("FRED_API_KEY", "")
@@ -143,7 +157,7 @@ def fetch_observations(
 
     query = urlencode(
         {
-            "series_id": SERIES_ID,
+            "series_id": series_id,
             "api_key": key,
             "file_type": "json",
             "frequency": "m",
@@ -178,24 +192,48 @@ def fetch_points(
     attempts: int = 3,
     sleep: Callable[[float], None] | None = None,
 ) -> list[SeriesPoint]:
-    """Fetch the last ``days`` of Core PCE inflation."""
+    """Fetch the last ``days`` of Core PCE and Core CPI inflation.
+
+    Both series come from FRED but fail independently; a failure in one
+    keeps the other so a partial refresh still updates its columns.
+    """
 
     current = today or now_kst().date()
     start = current - timedelta(days=days)
     lookback = start - timedelta(days=LOOKBACK_DAYS)
 
-    values = fetch_observations(
-        lookback,
-        current,
-        api_key=api_key,
-        timeout=timeout,
-        attempts=attempts,
-        sleep=sleep,
-    )
-    points = inflation_points(values, start=start)
-    if not points:
-        raise PceError("FRED returned no Core PCE observations in the window")
-    return points
+    combined: dict[str, dict[str, float]] = {}
+    failures: list[str] = []
+    for series_id, prefix in (
+        (SERIES_ID, "core_pce"),
+        (CPI_SERIES_ID, "core_cpi"),
+    ):
+        try:
+            values = fetch_observations(
+                lookback,
+                current,
+                series_id=series_id,
+                api_key=api_key,
+                timeout=timeout,
+                attempts=attempts,
+                sleep=sleep,
+            )
+        except PceError as exc:
+            failures.append(f"{series_id}: {exc}")
+            print(f"warning: {prefix} source failed: {exc}", file=sys.stderr)
+            continue
+
+        for point in inflation_points(values, start=start, prefix=prefix):
+            combined.setdefault(point.date, {}).update(point.values)
+
+    if not combined:
+        if failures:
+            raise PceError(
+                "all FRED inflation series failed: " + "; ".join(failures)
+            )
+        raise PceError("FRED returned no Core PCE/CPI observations in the window")
+
+    return [SeriesPoint(day, combined[day]) for day in sorted(combined)]
 
 
 def run_fetch_pce(
@@ -234,11 +272,13 @@ def run_fetch_pce(
     try:
         points = fetch()
     except Exception as exc:  # noqa: BLE001 - source failures are expected
-        print(f"error: Core PCE source failed: {exc}", file=sys.stderr)
+        print(f"error: Core PCE/CPI source failed: {exc}", file=sys.stderr)
         return 1
 
     if not points:
-        print("error: Core PCE source returned no points", file=sys.stderr)
+        print(
+            "error: Core PCE/CPI source returned no points", file=sys.stderr
+        )
         return 1
 
     try:
@@ -272,6 +312,7 @@ def run_fetch_pce(
 
 
 __all__ = [
+    "CPI_SERIES_ID",
     "DEFAULT_DAYS",
     "RETAIN_DAYS",
     "SERIES",

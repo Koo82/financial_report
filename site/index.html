@@ -15,7 +15,7 @@
     />
     <meta
       name="description"
-      content="환율, 달러 인덱스, 기준금리, 미국 근원 PCE, 미국 국채 금리, 금과 원유 선물, 비트코인과 VTI를 매일 확인하는 대시보드"
+      content="환율, 달러 인덱스, 기준금리, 미국 근원 PCE·CPI, 미국 국채 금리, 금과 원유 선물, 비트코인과 VTI를 매일 확인하는 대시보드"
     />
     <title>오늘의 시장</title>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -330,7 +330,7 @@
           <p class="section-sub" id="pce-asof">—</p>
         </div>
 
-        <div class="cards">
+        <div class="cards cards--three">
           <article class="card card--compact card--pce-yoy">
             <div class="card-head">
               <h3>근원 PCE</h3>
@@ -342,6 +342,19 @@
             </p>
             <p class="delta flat" id="pce-yoy-delta">—</p>
             <p class="card-meta" id="pce-yoy-meta">—</p>
+          </article>
+
+          <article class="card card--compact card--cpi-yoy">
+            <div class="card-head">
+              <h3>근원 CPI</h3>
+              <span class="code">전년동월비</span>
+            </div>
+            <p class="rate">
+              <span id="cpi-yoy-rate" class="placeholder">—</span
+              ><span class="unit">%</span>
+            </p>
+            <p class="delta flat" id="cpi-yoy-delta">—</p>
+            <p class="card-meta" id="cpi-yoy-meta">—</p>
           </article>
 
           <article class="card card--compact card--pce-mom">
@@ -358,7 +371,7 @@
           </article>
         </div>
 
-        <div class="panel chart-panel" aria-label="근원 PCE 상승률 추이">
+        <div class="panel chart-panel" aria-label="미국 물가 상승률 추이">
           <div class="panel-head">
             <div>
               <h3>최근 추이</h3>
@@ -377,19 +390,26 @@
           <div class="chart-block">
             <div class="chart-head">
               <p class="chart-name">
-                <span class="dot dot--pce"></span>
-                <span>근원 PCE</span>
+                <span>미국 물가</span>
                 <span class="chart-unit">전년동월비</span>
-                <strong id="legend-pce">—</strong>
               </p>
-              <p class="chart-range" id="range-pce">—</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"
+                ><i class="dot dot--pce" aria-hidden="true"></i>근원 PCE
+                <b class="legend-range" id="rng-pce-core_pce_yoy">—</b></span
+              >
+              <span class="legend-item"
+                ><i class="dot dot--cpi" aria-hidden="true"></i>근원 CPI
+                <b class="legend-range" id="rng-pce-core_cpi_yoy">—</b></span
+              >
             </div>
             <div class="chart-wrap">
               <svg
                 id="chart-pce"
                 class="chart-svg"
                 role="img"
-                aria-label="미국 근원 PCE 전년동월비 추이 선 그래프"
+                aria-label="미국 근원 PCE와 근원 CPI 전년동월비 추이 선 그래프"
                 viewBox="0 0 720 180"
               ></svg>
               <div class="chart-tooltip" id="tooltip-pce" hidden></div>
@@ -917,7 +937,10 @@
           차이(%p)입니다.
           기준금리는 한국은행·일본은행·미국 연준의 정책금리이며, 미국은
           목표범위로 표시합니다. 근원 PCE는 미국 경제분석국(BEA)이 발표하는 월별
-          개인소비지출 물가지수에서 계산한 전년동월비·전월비입니다. 비트코인은
+          개인소비지출 물가지수에서 계산한 전년동월비·전월비이고, 근원 CPI는
+          미국 노동통계국(BLS)의 계절조정 근원 CPI(식료품·에너지 제외) 지수에서
+          계산한 전년동월비입니다. VTI와 닛케이225 고배당 50 차트에는 기준선
+          (참고 가격)을 수평 점선으로 표시합니다. 비트코인은
           업비트 원화 가격과 Binance US 달러 가격을 사용하고, 김치 프리미엄은
           Binance US 달러 가격에 달러/원을 곱해 원화로 환산한 뒤 업비트 가격과
           비교해 계산합니다. VTI는 Yahoo Finance를 우선 사용하고 실패하면 Nasdaq
