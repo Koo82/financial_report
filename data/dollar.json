@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "dollar",
-  "updatedAt": "2026-12-16T16:18:28+09:00",
+  "updatedAt": "2026-12-17T07:31:24+09:00",
   "source": "frankfurter+dxy",
   "series": [
     "dxy"
@@ -3314,6 +3314,10 @@
     {
       "date": "2026-12-15",
       "dxy": 106.0414
+    },
+    {
+      "date": "2026-12-16",
+      "dxy": 106.3094
     }
   ]
 }
