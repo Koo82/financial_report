@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "pce",
-  "updatedAt": "2026-12-18T04:36:01+09:00",
+  "updatedAt": "2026-12-19T04:35:06+09:00",
   "source": "fred",
   "series": [
     "core_pce_index",
