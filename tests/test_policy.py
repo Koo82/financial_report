@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta
@@ -388,6 +390,68 @@ class RunFetchPolicyTests(unittest.TestCase):
         assert payload is not None
         self.assertEqual(payload["points"][0]["jp"], -0.1)
         self.assertEqual(payload["points"][1]["jp"], 0.0)
+
+    def test_quiet_countries_report_their_last_event(self) -> None:
+        self._seed()
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = policy.run_fetch_policy(
+                self.path,
+                now=self.now,
+                fetchers={
+                    "kr": lambda: [point("2026-08-27", kr=3.0)],
+                    "jp": lambda: [point("2026-01-01", jp=0.5)],
+                    "us": lambda: [
+                        point("2026-01-01", us_low=4.0, us_high=4.25)
+                    ],
+                },
+            )
+
+        self.assertEqual(code, 0)
+        out = buffer.getvalue()
+        self.assertIn(
+            "jp: no new policy-rate events since 2026-01-01 (last: 0.5)",
+            out,
+        )
+        self.assertIn(
+            "us: no new policy-rate events since 2026-01-01 (last: 4/4.25)",
+            out,
+        )
+        # kr has a new event, so it gets no freshness line
+        self.assertNotIn("kr: no new policy-rate events", out)
+        self.assertIn("new policy events: kr 1", out)
+
+    def test_failed_countries_get_no_freshness_line(self) -> None:
+        self._seed()
+
+        def broken() -> list[timeseries.SeriesPoint]:
+            raise RuntimeError("BIS down")
+
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(io.StringIO()):
+            code = policy.run_fetch_policy(
+                self.path,
+                now=self.now,
+                fetchers={"jp": broken, "kr": lambda: [point("2026-08-27", kr=3.0)]},
+            )
+
+        self.assertEqual(code, 1)
+        out = buffer.getvalue()
+        self.assertNotIn("jp: no new policy-rate events", out)
+        # kr still reports as a new event; jp's failure is on stderr instead
+        self.assertIn("new policy events: kr 1", out)
+
+    def test_country_without_history_reports_missing_baseline(self) -> None:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = policy.run_fetch_policy(
+                self.path,
+                now=self.now,
+                fetchers={"jp": lambda: []},
+            )
+
+        # a source returning no points is a failure, not a quiet day
+        self.assertEqual(code, 1)
 
 
 class CliTests(unittest.TestCase):

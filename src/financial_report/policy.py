@@ -416,10 +416,12 @@ def default_fetchers(
     }
 
 
-def _last_dates(existing: Mapping[str, object] | None) -> dict[str, str]:
-    """Find the latest stored event date for each country."""
+def _latest_events(
+    existing: Mapping[str, object] | None,
+) -> dict[str, tuple[str, dict[str, float]]]:
+    """Find the latest stored event per country: ``(date, values)``."""
 
-    latest: dict[str, str] = {}
+    latest: dict[str, tuple[str, dict[str, float]]] = {}
     if not isinstance(existing, Mapping):
         return latest
 
@@ -435,8 +437,21 @@ def _last_dates(existing: Mapping[str, object] | None) -> dict[str, str]:
             continue
         for name, keys in COUNTRY_KEYS.items():
             if all(key in raw for key in keys):
-                latest[name] = max(latest.get(name, ""), day)
+                current = latest.get(name)
+                if current is None or day > current[0]:
+                    latest[name] = (
+                        day,
+                        {key: float(raw[key]) for key in keys},
+                    )
     return latest
+
+
+def _last_dates(existing: Mapping[str, object] | None) -> dict[str, str]:
+    """Find the latest stored event date for each country."""
+
+    return {
+        name: day for name, (day, _) in _latest_events(existing).items()
+    }
 
 
 def _only_new(
@@ -477,7 +492,10 @@ def run_fetch_policy(
         return 1
 
     current = (now or now_kst()).date()
-    last_dates = _last_dates(existing)
+    latest_events = _latest_events(existing)
+    last_dates = {
+        name: day for name, (day, _) in latest_events.items()
+    }
     candidates = (
         fetchers
         if fetchers is not None
@@ -490,6 +508,7 @@ def run_fetch_policy(
 
     points: list[SeriesPoint] = []
     failures: list[str] = []
+    failed_names: set[str] = set()
     counts: dict[str, int] = {}
     succeeded = 0
 
@@ -499,6 +518,7 @@ def run_fetch_policy(
         except Exception as exc:  # noqa: BLE001 - source failures are expected
             print(f"warning: {name} policy source failed: {exc}", file=sys.stderr)
             failures.append(f"{name}: {exc}")
+            failed_names.add(name)
             continue
 
         if not country_points:
@@ -553,6 +573,24 @@ def run_fetch_policy(
         )
     else:
         print("no new policy-rate changes")
+
+    # A quiet source is normal (central banks hold rates for months), but it
+    # is indistinguishable from a silently stale value unless the run says
+    # when each country's last event was. Failures are already reported via
+    # stderr and the exit code, so they get no freshness line here.
+    for name in candidates:
+        if name in failed_names or counts.get(name):
+            continue
+        event = latest_events.get(name)
+        if event is None:
+            print(f"{name}: no policy-rate history stored")
+            continue
+        day, values = event
+        detail = "/".join(
+            f"{values[key]:g}" for key in COUNTRY_KEYS[name]
+        )
+        print(f"{name}: no new policy-rate events since {day} (last: {detail})")
+
     print(f"saved {path}")
 
     if failures:
