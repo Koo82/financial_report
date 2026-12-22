@@ -264,7 +264,7 @@ const CHARTS = [
     series: [STOCK_SERIES[0]],
     area: true,
     legend: "legend-vti",
-    baseline: { value: 361.28, label: "$361.28" },
+    baseline: { value: 355.09, label: "$355.09" },
   },
   {
     id: "etf1489",
@@ -272,7 +272,7 @@ const CHARTS = [
     series: [ETF1489_SERIES[0]],
     area: true,
     legend: "legend-etf1489",
-    baseline: { value: 3506.14, label: "3,506.14엔" },
+    baseline: { value: 3484.92, label: "3,484.92엔" },
   },
 ];
 
