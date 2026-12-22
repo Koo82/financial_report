@@ -1,8 +1,14 @@
-"""Fetch TSE-listed ETF prices via the KIS (Korea Investment) Open API.
+"""Fetch overseas ETF prices via the KIS (Korea Investment) Open API.
 
-Currently used for 1489, the NEXT FUNDS Nikkei 225 High Dividend Yield
-Stock 50 Index ETF — a Tokyo Stock Exchange fund quoted in JPY (listed
-2017-02-10). KIS serves its overseas daily bars through the overseas-stock
+Currently used for two series:
+
+- 1489, the NEXT FUNDS Nikkei 225 High Dividend Yield Stock 50 Index ETF
+  — a Tokyo Stock Exchange fund quoted in JPY (listed 2017-02-10).
+- VTI, the Vanguard Total Stock Market ETF — a NYSE Arca fund quoted in
+  USD. It replaced the retired Yahoo (HTTP 429) and Nasdaq (blocked)
+  fetchers as the sole source for the ``vti`` series.
+
+KIS serves its overseas daily bars through the overseas-stock
 endpoint ``HHDFS76240000``, which pages *backwards* from a single reference
 date (``BYMD``) instead of a date range: when the response ``tr_cont``
 *header* is ``M`` or ``F`` another page exists, and the oldest received
@@ -40,10 +46,16 @@ TR_ID = "HHDFS76240000"
 # NEXT FUNDS Nikkei 225 High Dividend Yield Stock 50 (TSE 1489).
 EXCD_TSE = "TSE"
 SYMBOL_1489 = "1489"
+# Vanguard Total Stock Market ETF (NYSE Arca). KIS labels the Arca
+# listing "AMS" — "NYS" (plain NYSE) returns no rows for VTI.
+EXCD_ARCA = "AMS"
+SYMBOL_VTI = "VTI"
 GUBN_DAILY = "0"
 # Adjusted price. The overseas API uses 1 = adjusted — the opposite of the
 # domestic API (where 0 = adjusted). Keep it an explicit constant.
 MODP_ADJUSTED = "1"
+# Raw close, matching how the retired Yahoo/Nasdaq sources priced VTI.
+MODP_RAW = "0"
 
 MAX_PAGES = 60
 PAGE_PAUSE_SECONDS = 0.35
@@ -346,6 +358,44 @@ def fetch_daily_closes(
     return {day: close for day, close in closes.items() if day >= floor}
 
 
+def fetch_vti(
+    days: int = 1200,
+    *,
+    now: datetime | None = None,
+    base_url: str | None = None,
+    app_key: str | None = None,
+    app_secret: str | None = None,
+    timeout: float = 20.0,
+    attempts: int = 2,
+    sleep: Callable[[float], None] | None = None,
+) -> dict[str, float]:
+    """Fetch ``{date: USD close}`` for VTI over ``days``.
+
+    Raw (unadjusted) closes keep the series consistent with the history
+    previously collected from Yahoo and Nasdaq. ``now`` defaults to the
+    current UTC date; the newest completed US session is always on or
+    before that, so no timezone shift is needed.
+    """
+
+    moment = now or datetime.now(UTC)
+    end = moment.date()
+    start = end - timedelta(days=max(1, days))
+
+    return fetch_daily_closes(
+        base_url or get_base_url(),
+        app_key or get_app_key(),
+        app_secret or get_app_secret(),
+        excd=EXCD_ARCA,
+        symb=SYMBOL_VTI,
+        modp=MODP_RAW,
+        bymd=end.strftime("%Y%m%d"),
+        start=start,
+        timeout=timeout,
+        attempts=attempts,
+        sleep=sleep,
+    )
+
+
 def fetch_etf1489(
     days: int = 1200,
     *,
@@ -382,15 +432,19 @@ def fetch_etf1489(
 
 __all__ = [
     "DEFAULT_BASE",
+    "EXCD_ARCA",
     "EXCD_TSE",
     "MODP_ADJUSTED",
+    "MODP_RAW",
     "SYMBOL_1489",
+    "SYMBOL_VTI",
     "TR_ID",
     "KisError",
     "env_file_path",
     "fetch_access_token",
     "fetch_daily_closes",
     "fetch_etf1489",
+    "fetch_vti",
     "get_app_key",
     "get_app_secret",
     "get_base_url",

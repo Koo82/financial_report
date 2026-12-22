@@ -97,7 +97,7 @@ class RunFetchMarketsTests(unittest.TestCase):
             now=self.now,
             sources_by_group={
                 "crypto": [("upbit+binance-us", crypto_points)],
-                "stocks": [("yahoo", vti_points)],
+                "stocks": [("kis", vti_points)],
             },
         )
 
@@ -113,7 +113,7 @@ class RunFetchMarketsTests(unittest.TestCase):
             "date": "2026-12-03",
             "btc_usd": 57251.0,
         })
-        self.assertEqual(stocks["source"], "yahoo")
+        self.assertEqual(stocks["source"], "kis")
         self.assertEqual(stocks["kind"], "stocks")
         self.assertEqual(stocks["series"], ["vti"])
         self.assertEqual(stocks["points"][0]["vti"], 364.51)
@@ -378,32 +378,18 @@ class BuildSourcesTests(unittest.TestCase):
     def test_stocks_series_is_vti(self) -> None:
         self.assertEqual(markets.GROUPS["stocks"].series, ("vti",))
 
-    def test_stocks_prefer_yahoo_then_nasdaq(self) -> None:
+    def test_stocks_use_kis(self) -> None:
         self.assertEqual(
             [name for name, _ in markets.build_sources("stocks", 1200)],
-            ["yahoo", "nasdaq"],
+            ["kis"],
         )
 
     def test_stocks_source_converts_quotes(self) -> None:
         quotes = {"2026-12-02": 364.51}
         with patch.object(
-            markets.yahoo, "fetch_vti", return_value=quotes
+            markets.kis, "fetch_vti", return_value=quotes
         ) as fetch:
             source = markets.build_sources("stocks", 14)[0][1]
-            points = source()
-
-        fetch.assert_called_once_with(days=14)
-        self.assertEqual(
-            points,
-            [timeseries.SeriesPoint("2026-12-02", {"vti": 364.51})],
-        )
-
-    def test_nasdaq_source_converts_quotes(self) -> None:
-        quotes = {"2026-12-02": 364.51}
-        with patch.object(
-            markets.nasdaq, "fetch_vti", return_value=quotes
-        ) as fetch:
-            source = markets.build_sources("stocks", 14)[1][1]
             points = source()
 
         fetch.assert_called_once_with(days=14)

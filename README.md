@@ -28,7 +28,7 @@ Actions가 하루 두 번 데이터를 받아 `data/` 아래 JSON에 쌓고, Git
 | 미국 물가 | 근원 PCE 전년동월비·전월비, 근원 CPI 전년동월비 | FRED · BEA · BLS |
 | 미국 국채 | 2년물, 5년물, 10년물, 30년물 par yield(%), 10년–2년 스프레드 | 미국 재무부 |
 | 원자재 선물 | 금(GC), WTI 원유(CL), 브렌트 원유(OIL) | Sina Finance → Eastmoney |
-| 투자 자산 | 비트코인(BTC/KRW, BTC/USD), 김치 프리미엄, VTI, 닛케이225 고배당 50 ETF | 업비트, Binance US, Yahoo Finance → Nasdaq, KIS OpenAPI |
+| 투자 자산 | 비트코인(BTC/KRW, BTC/USD), 김치 프리미엄, VTI, 닛케이225 고배당 50 ETF | 업비트, Binance US, KIS OpenAPI |
 
 - 기준금리는 각 중앙은행의 정책금리이며, 미국은 **목표범위**(예: 3.75–4.00%)로
   표시합니다. 일본은 BOJ 자체 API가 정책목표가 아닌 실제 콜금리만 제공하므로
@@ -254,9 +254,12 @@ KST 재시도는 첫 실행이 이미 갱신한 경우 건너뜁니다. 워크�
   − 1`로 계산합니다. 달러/원은 `data/rates.json`의 값을 사용하며, 주말처럼 새
   환율이 없는 날은 직전 영업일 환율을 이어서 적용합니다. 별도 파일로 저장하지
   않습니다.
-- **VTI**: Yahoo Finance의 `VTI` 일별 종가를 우선 사용하고, Yahoo가 요청을
-  제한하면 Nasdaq의 공개 historical API로 전환합니다. 미국 전체 주식 시장을
-  추종하는 ETF 가격이며, 배당이나 환율을 반영한 총수익이 아닌 종가입니다.
+- **VTI**: KIS OpenAPI 해외주식 일별 시세
+  (`/uapi/overseas-price/v1/quotations/dailyprice`, TR ID `HHDFS76240000`,
+  `EXCD=AMS`, `SYMB=VTI`, `MODP=0` 원시 종가)를 사용합니다. 이전에 쓰던
+  Yahoo(429 차단)와 Nasdaq(접속 차단) 소스는 2026년 12월에 retired 되었고,
+  KIS가 유일한 소스입니다. 미국 전체 주식 시장을 추종하는 ETF 가격이며,
+  배당이나 환율을 반영한 총수익이 아닌 종가입니다.
   차트에는 기준선($361.28)을 수평 점선으로 표시합니다.
 - **닛케이225 고배당 50 ETF**: KIS OpenAPI 해외주식 일별 시세
   (`/uapi/overseas-price/v1/quotations/dailyprice`, TR ID `HHDFS76240000`,
@@ -273,10 +276,10 @@ KST 재시도는 첫 실행이 이미 갱신한 경우 건너뜁니다. 워크�
 ## 문제 해결
 
 **Yahoo가 `429 Too Many Requests`를 반환하는 경우**
-Yahoo의 비공식 API는 공유 IP에 대해 요청을 제한합니다. 자동으로 재시도하고
-Frankfurter로 전환하므로 화면은 계속 동작합니다. VTI는 Nasdaq으로 전환하며,
-달러 인덱스는 Frankfurter 대체가 없어 Yahoo가 실패하면 직전 값을 유지합니다.
-GitHub Actions 러너에서는 대부분 정상적으로 수집됩니다.
+Yahoo의 비공식 API는 공유 IP에 대해 요청을 제한합니다. 달러 인덱스는
+자동으로 재시도하고 Frankfurter로 전환하므로 화면은 계속 동작합니다.
+VTI는 2026년 12월부터 KIS OpenAPI로 수집하므로 Yahoo 장애의 영향이
+없습니다.
 
 **Eastmoney가 `502`를 반환하는 경우**
 Eastmoney는 호스트별로 간헐적으로 차단됩니다. 수집기는 `push2his` →

@@ -1,4 +1,6 @@
 """Fetch and store Treasury yields, futures, the dollar index, BTC, and VTI."""
+# VTI comes from the KIS Open API (the retired Yahoo/Nasdaq fetchers kept
+# failing with 429s and blocks from shared datacenter IPs).
 
 from __future__ import annotations
 
@@ -14,7 +16,6 @@ from . import (
     eastmoney,
     frankfurter,
     kis,
-    nasdaq,
     sina,
     store,
     timeseries,
@@ -132,16 +133,16 @@ def _crypto_points(days: int) -> list[timeseries.SeriesPoint]:
     ]
 
 
-def _vti_points(days: int) -> list[timeseries.SeriesPoint]:
-    quotes = yahoo.fetch_vti(days=days)
-    return [
-        timeseries.SeriesPoint(day, {"vti": value})
-        for day, value in sorted(quotes.items())
-    ]
+def _vti_points_kis(days: int) -> list[timeseries.SeriesPoint]:
+    """VTI via the KIS Open API.
 
+    The former Yahoo (HTTP 429 from shared IPs) and Nasdaq (blocked
+    datacenter traffic) sources were retired in December 2026; KIS is
+    now the sole VTI source, using credentials the 1489 fetch already
+    requires.
+    """
 
-def _vti_points_nasdaq(days: int) -> list[timeseries.SeriesPoint]:
-    quotes = nasdaq.fetch_vti(days=days)
+    quotes = kis.fetch_vti(days=days)
     return [
         timeseries.SeriesPoint(day, {"vti": value})
         for day, value in sorted(quotes.items())
@@ -179,10 +180,7 @@ def build_sources(name: str, days: int) -> list[Source]:
             )
         ]
     if name == "stocks":
-        return [
-            ("yahoo", lambda: _vti_points(days)),
-            ("nasdaq", lambda: _vti_points_nasdaq(days)),
-        ]
+        return [("kis", lambda: _vti_points_kis(days))]
     if name == "etf1489":
         return [("kis", lambda: _etf1489_points(days))]
     raise KeyError(name)

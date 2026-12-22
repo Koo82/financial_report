@@ -370,5 +370,42 @@ class FetchEtf1489Tests(unittest.TestCase):
                 kis.fetch_etf1489(10)
 
 
+class FetchVtiTests(unittest.TestCase):
+    def test_window_credentials_and_request_shape(self) -> None:
+        calls: list[tuple[str, str, str, dict]] = []
+
+        def fake(base: str, key: str, secret: str, **kwargs: object) -> dict:
+            calls.append((base, key, secret, dict(kwargs)))
+            return {"2026-12-03": 364.51}
+
+        with patch.object(kis, "fetch_daily_closes", side_effect=fake):
+            quotes = kis.fetch_vti(
+                30,
+                now=datetime(2026, 12, 4, 15, 0, tzinfo=UTC),
+                base_url="https://base",
+                app_key="key",
+                app_secret="secret",
+            )
+
+        self.assertEqual(quotes, {"2026-12-03": 364.51})
+        self.assertEqual(len(calls), 1)
+        base, key, secret, kwargs = calls[0]
+        self.assertEqual((base, key, secret), ("https://base", "key", "secret"))
+        self.assertEqual(kwargs["excd"], kis.EXCD_ARCA)
+        self.assertEqual(kwargs["symb"], kis.SYMBOL_VTI)
+        # raw close, consistent with the pre-KIS Yahoo/Nasdaq history
+        self.assertEqual(kwargs["modp"], kis.MODP_RAW)
+        self.assertEqual(kwargs["bymd"], "20261204")
+        self.assertEqual(kwargs["start"], date(2026, 11, 4))
+
+    def test_missing_config_raises(self) -> None:
+        with patch.dict(os.environ, {"FINANCE_ENV": "/nonexistent/finance.env"}):
+            os.environ.pop("KIS_BASE_URL", None)
+            os.environ.pop("KIS_APP_KEY", None)
+            os.environ.pop("KIS_APP_SECRET", None)
+            with self.assertRaises(kis.KisError):
+                kis.fetch_vti(10)
+
+
 if __name__ == "__main__":
     unittest.main()
