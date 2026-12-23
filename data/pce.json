@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "pce",
-  "updatedAt": "2026-12-23T05:44:51+09:00",
+  "updatedAt": "2026-12-24T05:30:21+09:00",
   "source": "fred",
   "series": [
     "core_pce_index",
@@ -1040,42 +1040,45 @@
     },
     {
       "date": "2026-07-01",
-      "core_pce_index": 130.148,
-      "core_pce_mom": 0.1377,
-      "core_pce_yoy": 2.9953,
+      "core_pce_index": 130.153,
+      "core_pce_mom": 0.1416,
+      "core_pce_yoy": 2.9993,
       "core_cpi_index": 336.789,
       "core_cpi_mom": 0.2154,
       "core_cpi_yoy": 2.4665
     },
     {
       "date": "2026-08-01",
-      "core_pce_index": 130.505,
-      "core_pce_mom": 0.2743,
-      "core_pce_yoy": 3.0471,
+      "core_pce_index": 130.516,
+      "core_pce_mom": 0.2789,
+      "core_pce_yoy": 3.0558,
       "core_cpi_index": 337.765,
       "core_cpi_mom": 0.2898,
       "core_cpi_yoy": 2.4462
     },
     {
       "date": "2026-09-01",
-      "core_pce_index": 130.929,
-      "core_pce_mom": 0.3249,
-      "core_pce_yoy": 3.1424,
+      "core_pce_index": 130.977,
+      "core_pce_mom": 0.3532,
+      "core_pce_yoy": 3.1802,
       "core_cpi_index": 338.896,
       "core_cpi_mom": 0.3348,
       "core_cpi_yoy": 2.5658
     },
     {
       "date": "2026-10-01",
-      "core_pce_index": 131.312,
-      "core_pce_mom": 0.2925,
-      "core_pce_yoy": 3.2611
+      "core_pce_index": 131.387,
+      "core_pce_mom": 0.313,
+      "core_pce_yoy": 3.3201
     },
     {
       "date": "2026-11-01",
       "core_cpi_index": 340.732,
       "core_cpi_mom": 0.2448,
-      "core_cpi_yoy": 2.9268
+      "core_cpi_yoy": 2.9268,
+      "core_pce_index": 131.71,
+      "core_pce_mom": 0.2458,
+      "core_pce_yoy": 3.4131
     }
   ]
 }
