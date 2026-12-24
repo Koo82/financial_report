@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "pce",
-  "updatedAt": "2026-12-24T05:30:21+09:00",
+  "updatedAt": "2026-12-25T05:31:20+09:00",
   "source": "fred",
   "series": [
     "core_pce_index",
@@ -1073,12 +1073,12 @@
     },
     {
       "date": "2026-11-01",
-      "core_cpi_index": 340.732,
-      "core_cpi_mom": 0.2448,
-      "core_cpi_yoy": 2.9268,
       "core_pce_index": 131.71,
       "core_pce_mom": 0.2458,
-      "core_pce_yoy": 3.4131
+      "core_pce_yoy": 3.4131,
+      "core_cpi_index": 340.732,
+      "core_cpi_mom": 0.2448,
+      "core_cpi_yoy": 2.9268
     }
   ]
 }
