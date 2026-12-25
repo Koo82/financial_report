@@ -1,17 +1,13 @@
 {
   "version": 1,
   "kind": "crypto",
-  "updatedAt": "2026-12-25T05:30:01+09:00",
+  "updatedAt": "2026-12-26T05:26:53+09:00",
   "source": "upbit+binance-us",
   "series": [
     "btc_krw",
     "btc_usd"
   ],
   "points": [
-    {
-      "date": "2023-09-11",
-      "btc_krw": 34327000.0
-    },
     {
       "date": "2023-09-12",
       "btc_krw": 35077000.0
@@ -5483,8 +5479,13 @@
     },
     {
       "date": "2026-12-24",
-      "btc_krw": 65054000.0,
-      "btc_usd": 48332.53
+      "btc_krw": 66164000.0,
+      "btc_usd": 49186.29
+    },
+    {
+      "date": "2026-12-25",
+      "btc_krw": 66723000.0,
+      "btc_usd": 49395.0
     }
   ]
 }
